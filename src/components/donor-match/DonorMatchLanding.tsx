@@ -26,7 +26,6 @@ export function DonorMatchLanding() {
         <Features />
         <DashboardPreview />
         <BusinessModel />
-        <Roadmap />
         <CTA />
       </main>
       <Footer />
@@ -440,42 +439,6 @@ function BusinessModel() {
   );
 }
 
-function Roadmap() {
-  const items = [
-    { q: "Q3 2026", t: "Pilot launch", d: "Pilot with 10 hospitals in Lagos and Abuja.", icon: CheckCircle2 },
-    { q: "Q1 2027", t: "Health system integrations", d: "Integrate with hospital and health management platforms.", icon: Activity },
-    { q: "Q3 2027", t: "Pan-African expansion", d: "Expand to Ghana and other African markets.", icon: TrendingUp },
-  ];
-  return (
-    <Section id="roadmap" eyebrow="Roadmap" title="Where we're going.">
-      <div className="relative max-w-4xl mx-auto">
-        <div className="absolute left-6 top-2 bottom-2 w-px bg-border md:left-1/2 md:-translate-x-1/2" aria-hidden />
-        <div className="space-y-8">
-          {items.map((it, i) => (
-            <div key={it.q} className={`relative grid md:grid-cols-2 gap-6 items-center ${i % 2 ? "md:[&>div:first-child]:order-2" : ""}`}>
-              <div className="md:text-right md:pr-10">
-                <Badge className="bg-primary text-primary-foreground border-0 mb-2">{it.q}</Badge>
-                <h3 className="text-xl font-bold">{it.t}</h3>
-                <p className="text-muted-foreground mt-1">{it.d}</p>
-              </div>
-              <div className="md:pl-10">
-                <Card className="rounded-2xl border-border shadow-card inline-block">
-                  <CardContent className="p-5 flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-primary-glow grid place-items-center text-primary-foreground shadow-soft">
-                      <it.icon className="h-5 w-5" />
-                    </div>
-                    <div className="text-sm font-medium">{it.t}</div>
-                  </CardContent>
-                </Card>
-              </div>
-              <div className="hidden md:block absolute left-1/2 -translate-x-1/2 h-3 w-3 rounded-full bg-primary ring-4 ring-background" />
-            </div>
-          ))}
-        </div>
-      </div>
-    </Section>
-  );
-}
 
 function CTA() {
   return (

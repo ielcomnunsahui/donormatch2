@@ -42,7 +42,6 @@ export function SiteFooter() {
           <Link to="/contact" className="hover:text-foreground">Contact</Link>
           <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link to="/terms" className="hover:text-foreground">Terms</Link>
-          <Link to="/admin" className="hover:text-foreground">Admin</Link>
         </nav>
         <p>© {new Date().getFullYear()} DonorMatch.ng — All rights reserved.</p>
       </div>
