@@ -1,0 +1,52 @@
+import { Link } from "react-router-dom";
+import { Droplet } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export function SiteHeader() {
+  return (
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+        <Link to="/" className="flex items-center gap-2">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-primary-glow text-primary-foreground shadow-soft">
+            <Droplet className="h-5 w-5" fill="currentColor" />
+          </span>
+          <span className="font-display text-lg font-bold tracking-tight">
+            DonorMatch<span className="text-primary">.ng</span>
+          </span>
+        </Link>
+        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
+          <Link to="/hospital" className="hover:text-foreground">Request Blood</Link>
+          <Link to="/institution" className="hover:text-foreground">For Institutions</Link>
+          <Link to="/donor" className="hover:text-foreground">For Donors</Link>
+          <Link to="/partner" className="hover:text-foreground">Partner</Link>
+          <Link to="/admin" className="hover:text-foreground">Admin</Link>
+        </nav>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="hero">
+            <Link to="/hospital">Request Blood</Link>
+          </Button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-border bg-secondary/30 mt-auto">
+      <div className="container mx-auto px-4 py-8 text-center text-xs text-muted-foreground">
+        © {new Date().getFullYear()} DonorMatch.ng — All rights reserved.
+      </div>
+    </footer>
+  );
+}
+
+export function PageShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <SiteHeader />
+      <main className="flex-1">{children}</main>
+      <SiteFooter />
+    </div>
+  );
+}
