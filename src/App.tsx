@@ -5,6 +5,11 @@ import DonorPage from "@/pages/DonorPage";
 import PartnerPage from "@/pages/PartnerPage";
 import InstitutionPage from "@/pages/InstitutionPage";
 import AdminPage from "@/pages/AdminPage";
+import ReportsPage from "@/pages/ReportsPage";
+import FaqPage from "@/pages/FaqPage";
+import ContactPage from "@/pages/ContactPage";
+import PrivacyPage from "@/pages/PrivacyPage";
+import TermsPage from "@/pages/TermsPage";
 
 function NotFound() {
   return (
