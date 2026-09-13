@@ -19,7 +19,8 @@ export function SiteHeader() {
           <Link to="/institution" className="hover:text-foreground">For Institutions</Link>
           <Link to="/donor" className="hover:text-foreground">For Donors</Link>
           <Link to="/partner" className="hover:text-foreground">Partner</Link>
-          <Link to="/admin" className="hover:text-foreground">Admin</Link>
+          <Link to="/reports" className="hover:text-foreground">Newsroom</Link>
+          <Link to="/faq" className="hover:text-foreground">FAQ</Link>
         </nav>
         <div className="flex items-center gap-2">
           <Button asChild variant="hero">
@@ -34,8 +35,16 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-secondary/30 mt-auto">
-      <div className="container mx-auto px-4 py-8 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} DonorMatch.ng — All rights reserved.
+      <div className="container mx-auto grid gap-4 px-4 py-8 text-center text-xs text-muted-foreground">
+        <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+          <Link to="/reports" className="hover:text-foreground">Newsroom</Link>
+          <Link to="/faq" className="hover:text-foreground">FAQ</Link>
+          <Link to="/contact" className="hover:text-foreground">Contact</Link>
+          <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
+          <Link to="/terms" className="hover:text-foreground">Terms</Link>
+          <Link to="/admin" className="hover:text-foreground">Admin</Link>
+        </nav>
+        <p>© {new Date().getFullYear()} DonorMatch.ng — All rights reserved.</p>
       </div>
     </footer>
   );

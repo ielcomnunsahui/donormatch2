@@ -5,6 +5,11 @@ import DonorPage from "@/pages/DonorPage";
 import PartnerPage from "@/pages/PartnerPage";
 import InstitutionPage from "@/pages/InstitutionPage";
 import AdminPage from "@/pages/AdminPage";
+import ReportsPage from "@/pages/ReportsPage";
+import FaqPage from "@/pages/FaqPage";
+import ContactPage from "@/pages/ContactPage";
+import PrivacyPage from "@/pages/PrivacyPage";
+import TermsPage from "@/pages/TermsPage";
 
 function NotFound() {
   return (
@@ -32,6 +37,11 @@ export default function App() {
       <Route path="/partner" element={<PartnerPage />} />
       <Route path="/institution" element={<InstitutionPage />} />
       <Route path="/admin" element={<AdminPage />} />
+      <Route path="/reports" element={<ReportsPage />} />
+      <Route path="/faq" element={<FaqPage />} />
+      <Route path="/contact" element={<ContactPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/terms" element={<TermsPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
