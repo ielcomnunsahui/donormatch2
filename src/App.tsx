@@ -37,6 +37,11 @@ export default function App() {
       <Route path="/partner" element={<PartnerPage />} />
       <Route path="/institution" element={<InstitutionPage />} />
       <Route path="/admin" element={<AdminPage />} />
+      <Route path="/reports" element={<ReportsPage />} />
+      <Route path="/faq" element={<FaqPage />} />
+      <Route path="/contact" element={<ContactPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/terms" element={<TermsPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

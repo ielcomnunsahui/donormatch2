@@ -19,7 +19,8 @@ export function SiteHeader() {
           <Link to="/institution" className="hover:text-foreground">For Institutions</Link>
           <Link to="/donor" className="hover:text-foreground">For Donors</Link>
           <Link to="/partner" className="hover:text-foreground">Partner</Link>
-          <Link to="/admin" className="hover:text-foreground">Admin</Link>
+          <Link to="/reports" className="hover:text-foreground">Newsroom</Link>
+          <Link to="/faq" className="hover:text-foreground">FAQ</Link>
         </nav>
         <div className="flex items-center gap-2">
           <Button asChild variant="hero">
