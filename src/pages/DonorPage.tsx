@@ -1,0 +1,164 @@
+import { useState } from "react";
+import { z } from "zod";
+import { toast } from "sonner";
+import { HandHeart, BellRing, Gift } from "lucide-react";
+import { PageShell } from "@/components/site/SiteHeader";
+import { Toaster } from "@/components/ui/sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent } from "@/components/ui/card";
+import { SuccessState } from "@/components/site/SuccessState";
+import { StatePicker, LgaPicker } from "@/components/site/LocationPickers";
+import { supabase } from "@/integrations/supabase/client";
+
+const bloodTypes = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+const schema = z.object({
+  full_name: z.string().trim().min(2, "Full name is required").max(80),
+  phone: z.string().trim().min(7, "Valid phone required").max(20),
+  blood_type: z.string().min(1, "Select blood type"),
+  state: z.string().trim().min(2, "Select your state"),
+  lga: z.string().trim().min(2, "Select your local government / town"),
+  last_donation_date: z.string().optional().or(z.literal("")),
+  availability: z.string().min(1, "Select availability"),
+  consent: z.literal(true, { errorMap: () => ({ message: "Consent is required" }) }),
+});
+
+export default function DonorPage() {
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+  const [state, setState] = useState("");
+  const [lga, setLga] = useState("");
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const data = {
+      ...Object.fromEntries(fd.entries()),
+      consent: fd.get("consent") === "on",
+      state,
+      lga,
+    };
+    const parsed = schema.safeParse(data);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0].message);
+      return;
+    }
+    setSubmitting(true);
+    const payload = {
+      full_name: parsed.data.full_name,
+      phone: parsed.data.phone,
+      blood_type: parsed.data.blood_type,
+      availability: parsed.data.availability,
+      consent: true,
+      city: `${parsed.data.lga}, ${parsed.data.state}`,
+      last_donation_date: parsed.data.last_donation_date || null,
+    };
+    const { error } = await supabase.from("donor_registrations").insert(payload);
+    setSubmitting(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setDone(true);
+  }
+
+  return (
+    <PageShell>
+      <section className="gradient-hero">
+        <div className="container mx-auto px-4 py-16 sm:py-20" id="register">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <HandHeart className="h-6 w-6" />
+            </div>
+            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">Become a donor</h1>
+            <p className="mt-4 text-lg text-muted-foreground">
+              Join thousands of donors saving lives across Nigeria. We only contact you when you're truly needed.
+            </p>
+          </div>
+
+          <div className="mt-12 grid lg:grid-cols-3 gap-6">
+            {[
+              { icon: HandHeart, title: "1. Register", text: "Tell us your blood type and area." },
+              { icon: BellRing, title: "2. Get matched alerts", text: "We notify you only when you're a match nearby." },
+              { icon: Gift, title: "3. Receive impact", text: "Get a thank-you message after your donation saves a life." },
+            ].map((s) => (
+              <Card key={s.title} className="border-border/60 shadow-soft">
+                <CardContent className="p-6">
+                  <s.icon className="h-5 w-5 text-primary mb-3" />
+                  <div className="font-semibold">{s.title}</div>
+                  <p className="text-sm text-muted-foreground mt-1">{s.text}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="container mx-auto px-4 py-16" id="form">
+        {done ? (
+          <SuccessState
+            title="Welcome to the network!"
+            message="You're now part of the DonorMatch.ng community. We'll reach out when there's a matched request nearby."
+            onReset={() => setDone(false)}
+            resetLabel="Register someone else"
+          />
+        ) : (
+          <div className="mx-auto max-w-2xl rounded-2xl border border-border bg-card p-8 shadow-soft">
+            <h2 className="text-2xl font-bold">Donor registration</h2>
+            <p className="text-muted-foreground mt-1">Your data stays private and is only used for blood matching.</p>
+            <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
+              <Field label="Full name" id="full_name"><Input id="full_name" name="full_name" required maxLength={80} /></Field>
+              <Field label="Phone number" id="phone"><Input id="phone" name="phone" type="tel" required maxLength={20} /></Field>
+              <Field label="Blood type" id="blood_type">
+                <Select name="blood_type" required>
+                  <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                  <SelectContent>{bloodTypes.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent>
+                </Select>
+              </Field>
+              <Field label="Availability" id="availability">
+                <Select name="availability" required>
+                  <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="available">Available now</SelectItem>
+                    <SelectItem value="weekends">Weekends only</SelectItem>
+                    <SelectItem value="emergencies">Emergencies only</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+              <div className="sm:col-span-2 grid gap-4 sm:grid-cols-2">
+                <StatePicker value={state} onChange={(v) => { setState(v); setLga(""); }} />
+                <LgaPicker state={state} value={lga} onChange={setLga} />
+              </div>
+              <Field label="Last donation date (optional)" id="last_donation_date">
+                <Input id="last_donation_date" name="last_donation_date" type="date" />
+              </Field>
+              <label className="sm:col-span-2 flex items-start gap-3 text-sm text-muted-foreground rounded-lg border border-border p-4">
+                <Checkbox name="consent" id="consent" />
+                <span>I consent to being contacted by DonorMatch.ng for matched blood requests in my area. My data will be kept private.</span>
+              </label>
+              <div className="sm:col-span-2 pt-2">
+                <Button type="submit" variant="hero" size="lg" disabled={submitting} className="w-full sm:w-auto">
+                  {submitting ? "Registering…" : "Register as donor"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        )}
+      </section>
+      <Toaster richColors position="top-center" />
+    </PageShell>
+  );
+}
+
+function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+    </div>
+  );
+}
