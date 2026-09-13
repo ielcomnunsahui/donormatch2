@@ -15,15 +15,40 @@ import type { Session } from "@supabase/supabase-js";
 
 export default function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    let active = true;
+
+    async function resolve(next: Session | null) {
+      if (!active) return;
+      setSession(next);
+      if (!next) {
+        setIsAdmin(false);
+        setChecking(false);
+        return;
+      }
+      const { data, error } = await supabase.rpc("has_role", {
+        _user_id: next.user.id,
+        _role: "admin",
+      });
+      if (!active) return;
+      if (error) toast.error(error.message);
+      setIsAdmin(data === true);
       setChecking(false);
+    }
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      setChecking(true);
+      void resolve(s);
     });
-    return () => sub.subscription.unsubscribe();
+    supabase.auth.getSession().then(({ data }) => resolve(data.session));
+
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   return (
@@ -31,12 +56,34 @@ export default function AdminPage() {
       <Toaster richColors position="top-center" />
       {checking ? (
         <div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Loading…</div>
-      ) : session ? (
+      ) : !session ? (
+        <LoginCard />
+      ) : isAdmin ? (
         <Dashboard onLogout={() => supabase.auth.signOut()} />
       ) : (
-        <LoginCard />
+        <NoAccessCard onLogout={() => supabase.auth.signOut()} email={session.user.email ?? ""} />
       )}
     </PageShell>
+  );
+}
+
+function NoAccessCard({ onLogout, email }: { onLogout: () => void; email: string }) {
+  return (
+    <section className="container mx-auto px-4 py-20">
+      <div className="mx-auto max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-soft">
+        <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-destructive/10 text-destructive">
+          <ShieldCheck className="h-6 w-6" />
+        </span>
+        <h1 className="mt-4 text-2xl font-bold">No admin access</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {email} is signed in, but this account has not been granted the admin role. Ask an existing
+          administrator to grant access.
+        </p>
+        <Button variant="outline" className="mt-6" onClick={onLogout}>
+          <LogOut className="h-4 w-4" /> Sign out
+        </Button>
+      </div>
+    </section>
   );
 }
 
