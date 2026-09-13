@@ -55,8 +55,6 @@ function Nav() {
           <a href="#how" className="hover:text-foreground">How it works</a>
           <a href="#features" className="hover:text-foreground">Features</a>
           <a href="#dashboard" className="hover:text-foreground">Dashboard</a>
-          <a href="#roadmap" className="hover:text-foreground">Roadmap</a>
-          <Link to="/admin" className="hover:text-foreground">Admin</Link>
         </nav>
         <div className="flex items-center gap-2">
           <Button asChild variant="ghost" className="hidden sm:inline-flex">
@@ -490,7 +488,6 @@ function Footer() {
           <ul className="text-sm text-muted-foreground space-y-2">
             <li><a href="#how" className="hover:text-foreground">How it works</a></li>
             <li><a href="#features" className="hover:text-foreground">Features</a></li>
-            <li><a href="#roadmap" className="hover:text-foreground">Roadmap</a></li>
           </ul>
         </div>
       </div>

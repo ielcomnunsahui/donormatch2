@@ -172,16 +172,6 @@ Sponsor donor rewards such as airtime, discounts, and insurance perks.
 Blood Drive Partnerships:
 Onboard verified donors from hospital-led and community blood donation drives.
 
-10. Roadmap Section
-Q3 2026:
-Pilot with 10 hospitals in Lagos and Abuja.
-
-Q1 2027:
-Integrate with health management systems and hospital platforms.
-
-Q3 2027:
-Expand to Ghana and other African markets.
-
 11. Call to Action Section
 Title:
 Join us in making blood access faster, safer, and more human.
