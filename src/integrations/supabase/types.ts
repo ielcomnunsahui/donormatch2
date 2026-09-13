@@ -267,7 +267,6 @@ export type Database = {
       }
       integration_settings: {
         Row: {
-          api_key: string | null
           base_url: string | null
           created_at: string
           enabled: boolean
@@ -275,12 +274,10 @@ export type Database = {
           id: string
           label: string | null
           provider: string
-          secret_key: string | null
           updated_at: string
           webhook_url: string | null
         }
         Insert: {
-          api_key?: string | null
           base_url?: string | null
           created_at?: string
           enabled?: boolean
@@ -288,12 +285,10 @@ export type Database = {
           id?: string
           label?: string | null
           provider: string
-          secret_key?: string | null
           updated_at?: string
           webhook_url?: string | null
         }
         Update: {
-          api_key?: string | null
           base_url?: string | null
           created_at?: string
           enabled?: boolean
@@ -301,7 +296,6 @@ export type Database = {
           id?: string
           label?: string | null
           provider?: string
-          secret_key?: string | null
           updated_at?: string
           webhook_url?: string | null
         }
