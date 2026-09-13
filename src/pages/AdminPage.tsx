@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ShieldCheck, LogOut, Droplet, HandHeart, Building2, RefreshCw } from "lucide-react";
 import { PageShell } from "@/components/site/SiteHeader";
+import { NewsAdmin } from "@/components/site/NewsAdmin";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -222,6 +223,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <TabsTrigger value="institutions">Institutions</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
           <TabsTrigger value="partners">Partners</TabsTrigger>
+          <TabsTrigger value="newsroom">Newsroom</TabsTrigger>
         </TabsList>
 
         <TabsContent value="requests" className="mt-6">
@@ -356,6 +358,9 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               ))}
             </div>
           )}
+        </TabsContent>
+        <TabsContent value="newsroom" className="mt-6">
+          <NewsAdmin />
         </TabsContent>
       </Tabs>
     </section>
