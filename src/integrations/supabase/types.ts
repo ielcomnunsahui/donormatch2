@@ -14,16 +14,479 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      blood_requests: {
+        Row: {
+          blood_type: string
+          contact_person: string
+          created_at: string
+          hospital_name: string
+          id: string
+          lga: string | null
+          location: string
+          patient_name: string | null
+          payment_amount_ngn: number
+          payment_reference: string | null
+          payment_status: string
+          phone: string
+          requester_type: string
+          state: string | null
+          status: string
+          units: number
+          updated_at: string
+          urgency: string
+        }
+        Insert: {
+          blood_type: string
+          contact_person: string
+          created_at?: string
+          hospital_name: string
+          id?: string
+          lga?: string | null
+          location: string
+          patient_name?: string | null
+          payment_amount_ngn?: number
+          payment_reference?: string | null
+          payment_status?: string
+          phone: string
+          requester_type?: string
+          state?: string | null
+          status?: string
+          units: number
+          updated_at?: string
+          urgency: string
+        }
+        Update: {
+          blood_type?: string
+          contact_person?: string
+          created_at?: string
+          hospital_name?: string
+          id?: string
+          lga?: string | null
+          location?: string
+          patient_name?: string | null
+          payment_amount_ngn?: number
+          payment_reference?: string | null
+          payment_status?: string
+          phone?: string
+          requester_type?: string
+          state?: string | null
+          status?: string
+          units?: number
+          updated_at?: string
+          urgency?: string
+        }
+        Relationships: []
+      }
+      donor_registrations: {
+        Row: {
+          availability: string
+          blood_type: string
+          city: string
+          consent: boolean
+          created_at: string
+          full_name: string
+          id: string
+          last_donation_date: string | null
+          phone: string
+          updated_at: string
+        }
+        Insert: {
+          availability: string
+          blood_type: string
+          city: string
+          consent?: boolean
+          created_at?: string
+          full_name: string
+          id?: string
+          last_donation_date?: string | null
+          phone: string
+          updated_at?: string
+        }
+        Update: {
+          availability?: string
+          blood_type?: string
+          city?: string
+          consent?: boolean
+          created_at?: string
+          full_name?: string
+          id?: string
+          last_donation_date?: string | null
+          phone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      email_log: {
+        Row: {
+          body: string
+          created_at: string
+          error: string | null
+          id: string
+          institution_account_id: string | null
+          status: string
+          subject: string
+          template: string
+          to_email: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          institution_account_id?: string | null
+          status?: string
+          subject: string
+          template: string
+          to_email: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          institution_account_id?: string | null
+          status?: string
+          subject?: string
+          template?: string
+          to_email?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_log_institution_account_id_fkey"
+            columns: ["institution_account_id"]
+            isOneToOne: false
+            referencedRelation: "institution_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hospitals: {
+        Row: {
+          created_at: string
+          id: string
+          is_registered: boolean
+          lga: string | null
+          name: string
+          state: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_registered?: boolean
+          lga?: string | null
+          name: string
+          state: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_registered?: boolean
+          lga?: string | null
+          name?: string
+          state?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      institution_accounts: {
+        Row: {
+          access_code: string
+          address: string | null
+          bed_count: number | null
+          contact_person: string
+          created_at: string
+          email: string
+          id: string
+          institution_name: string
+          institution_type: string
+          interview_at: string | null
+          lga: string
+          monthly_fee_ngn: number
+          next_billing_at: string | null
+          notes: string | null
+          phone: string
+          proposal_sent_at: string | null
+          state: string
+          status: string
+          trial_ends_at: string | null
+          trial_started_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          access_code?: string
+          address?: string | null
+          bed_count?: number | null
+          contact_person: string
+          created_at?: string
+          email: string
+          id?: string
+          institution_name: string
+          institution_type: string
+          interview_at?: string | null
+          lga: string
+          monthly_fee_ngn?: number
+          next_billing_at?: string | null
+          notes?: string | null
+          phone: string
+          proposal_sent_at?: string | null
+          state: string
+          status?: string
+          trial_ends_at?: string | null
+          trial_started_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_code?: string
+          address?: string | null
+          bed_count?: number | null
+          contact_person?: string
+          created_at?: string
+          email?: string
+          id?: string
+          institution_name?: string
+          institution_type?: string
+          interview_at?: string | null
+          lga?: string
+          monthly_fee_ngn?: number
+          next_billing_at?: string | null
+          notes?: string | null
+          phone?: string
+          proposal_sent_at?: string | null
+          state?: string
+          status?: string
+          trial_ends_at?: string | null
+          trial_started_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      integration_settings: {
+        Row: {
+          api_key: string | null
+          base_url: string | null
+          created_at: string
+          enabled: boolean
+          extra: Json
+          id: string
+          label: string | null
+          provider: string
+          secret_key: string | null
+          updated_at: string
+          webhook_url: string | null
+        }
+        Insert: {
+          api_key?: string | null
+          base_url?: string | null
+          created_at?: string
+          enabled?: boolean
+          extra?: Json
+          id?: string
+          label?: string | null
+          provider: string
+          secret_key?: string | null
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Update: {
+          api_key?: string | null
+          base_url?: string | null
+          created_at?: string
+          enabled?: boolean
+          extra?: Json
+          id?: string
+          label?: string | null
+          provider?: string
+          secret_key?: string | null
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Relationships: []
+      }
+      news_posts: {
+        Row: {
+          body: string | null
+          category: string
+          created_at: string
+          drive_url: string | null
+          id: string
+          image_url: string | null
+          published: boolean
+          published_at: string
+          summary: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string | null
+          category?: string
+          created_at?: string
+          drive_url?: string | null
+          id?: string
+          image_url?: string | null
+          published?: boolean
+          published_at?: string
+          summary?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string | null
+          category?: string
+          created_at?: string
+          drive_url?: string | null
+          id?: string
+          image_url?: string | null
+          published?: boolean
+          published_at?: string
+          summary?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      partner_inquiries: {
+        Row: {
+          contact_person: string
+          created_at: string
+          email: string
+          id: string
+          message: string | null
+          organization: string
+          partnership_type: string
+          phone: string
+          updated_at: string
+        }
+        Insert: {
+          contact_person: string
+          created_at?: string
+          email: string
+          id?: string
+          message?: string | null
+          organization: string
+          partnership_type: string
+          phone: string
+          updated_at?: string
+        }
+        Update: {
+          contact_person?: string
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string | null
+          organization?: string
+          partnership_type?: string
+          phone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount_ngn: number
+          blood_request_id: string | null
+          created_at: string
+          currency: string
+          id: string
+          institution_account_id: string | null
+          paid_at: string | null
+          payer_contact: string | null
+          payer_name: string | null
+          provider: string
+          purpose: string
+          reference: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount_ngn: number
+          blood_request_id?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          institution_account_id?: string | null
+          paid_at?: string | null
+          payer_contact?: string | null
+          payer_name?: string | null
+          provider?: string
+          purpose: string
+          reference: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_ngn?: number
+          blood_request_id?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          institution_account_id?: string | null
+          paid_at?: string | null
+          payer_contact?: string | null
+          payer_name?: string | null
+          provider?: string
+          purpose?: string
+          reference?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_blood_request_id_fkey"
+            columns: ["blood_request_id"]
+            isOneToOne: false
+            referencedRelation: "blood_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_institution_account_id_fkey"
+            columns: ["institution_account_id"]
+            isOneToOne: false
+            referencedRelation: "institution_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "staff" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +613,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "staff", "user"],
+    },
   },
 } as const
