@@ -1,1 +1,10 @@
 project_id = "rudvrdqhcemewbhllefk"
+
+[functions.blood-request]
+verify_jwt = false
+
+[functions.institution-onboarding]
+verify_jwt = false
+
+[functions.flutterwave-payment]
+verify_jwt = false
