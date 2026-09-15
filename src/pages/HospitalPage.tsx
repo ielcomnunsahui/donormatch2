@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -52,6 +52,30 @@ export default function HospitalPage() {
   const [payment, setPayment] = useState<{ requestId: string; reference: string } | null>(null);
   const [result, setResult] = useState<{ matched: number; types: string[]; paid: boolean } | null>(null);
 
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const transactionId = query.get("transaction_id");
+    const reference = query.get("tx_ref");
+    const requestId = window.sessionStorage.getItem("donormatch_request_id");
+    if (!transactionId || !reference || !requestId) return;
+    window.history.replaceState({}, "", window.location.pathname);
+    setSubmitting(true);
+    callFunction<{ matched_donors: number; compatible_types: string[] }>("flutterwave-payment", {
+      action: "verify",
+      transaction_id: transactionId,
+      reference,
+    })
+      .then((res) => {
+        setResult({ matched: res.matched_donors, types: res.compatible_types, paid: true });
+        toast.success("Payment verified — matching started");
+      })
+      .catch((error) => toast.error(error instanceof Error ? error.message : "Payment could not be verified"))
+      .finally(() => {
+        setSubmitting(false);
+        window.sessionStorage.removeItem("donormatch_request_id");
+      });
+  }, []);
+
   function reset() {
     setResult(null);
     setPayment(null);
@@ -94,19 +118,19 @@ export default function HospitalPage() {
     }
   }
 
-  async function confirmPayment() {
+  async function startPayment(email: string) {
     if (!payment) return;
     try {
-      const res = await callFunction<{ matched_donors: number; compatible_types: string[] }>("blood-request", {
-        action: "confirm-payment",
-        request_id: payment.requestId,
+      const res = await callFunction<{ checkout_url: string }>("flutterwave-payment", {
+        action: "initialize",
         reference: payment.reference,
+        email,
+        redirect_path: "/hospital",
       });
-      setPayment(null);
-      setResult({ matched: res.matched_donors, types: res.compatible_types, paid: true });
-      toast.success("Payment successful — matching started");
+      window.sessionStorage.setItem("donormatch_request_id", payment.requestId);
+      window.location.assign(res.checkout_url);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Payment could not be confirmed");
+      toast.error(err instanceof Error ? err.message : "Secure checkout could not be opened");
     }
   }
 
@@ -290,7 +314,7 @@ export default function HospitalPage() {
         reference={payment?.reference}
         title="Pay request fee"
         description="Your request is saved. Complete the one-time fee to start geo-matching with nearby compatible donors."
-        onPaid={confirmPayment}
+        onPay={startPayment}
       />
       <Toaster richColors position="top-center" />
     </PageShell>

@@ -26,7 +26,7 @@ const StatusSchema = z.object({
 });
 
 const PaySchema = z.object({
-  action: z.literal('pay-subscription'),
+  action: z.literal('start-subscription-payment'),
   email: z.string().trim().email().max(160),
   access_code: z.string().trim().min(4).max(16),
 });
@@ -194,7 +194,7 @@ Deno.serve(async (req) => {
       return json({ account: publicAccount(account), email_status: sent.status });
     }
 
-    if (body.action === 'status' || body.action === 'pay-subscription') {
+    if (body.action === 'status' || body.action === 'start-subscription-payment') {
       const parsed = (body.action === 'status' ? StatusSchema : PaySchema).safeParse(body);
       if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
       const { email, access_code } = parsed.data;
@@ -210,33 +210,19 @@ Deno.serve(async (req) => {
 
       if (body.action === 'status') return json({ account: publicAccount(account) });
 
-      const now = new Date();
-      const base = account.next_billing_at && new Date(account.next_billing_at) > now
-        ? new Date(account.next_billing_at)
-        : now;
-      const nextBilling = addDays(base, 30);
-      const reference = `DM-SUB-${Date.now().toString(36).toUpperCase()}`;
+      const reference = `DM-SUB-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
 
       await supabase.from('payments').insert({
         purpose: 'institution_subscription',
         reference,
         amount_ngn: account.monthly_fee_ngn ?? MONTHLY_FEE_NGN,
-        status: 'succeeded',
+        status: 'pending',
+        provider: 'flutterwave',
         payer_name: account.institution_name,
         payer_contact: account.email,
         institution_account_id: account.id,
-        paid_at: now.toISOString(),
       });
-
-      const { data: updated, error: upError } = await supabase
-        .from('institution_accounts')
-        .update({ status: 'active', next_billing_at: nextBilling.toISOString() })
-        .eq('id', account.id)
-        .select('*')
-        .single();
-      if (upError) return json({ error: upError.message }, 400);
-
-      return json({ account: publicAccount(updated), reference });
+      return json({ reference });
     }
 
     return json({ error: 'Unknown action' }, 400);
