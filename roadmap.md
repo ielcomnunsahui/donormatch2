@@ -1,6 +1,8 @@
 # Roadmap
 
-- [ ] Review newsroom image rendering and current page layout
-- [ ] Select and implement an improved newsroom visual direction
-- [ ] Replace simulated checkout with secure Flutterwave payment flows
-- [ ] Verify newsroom and payment journeys on mobile and desktop
+- [x] Review and recreate database schema on new DONORMATCH project
+- [x] Tighten RLS policies and roles
+- [x] Revamp newsroom UI with full image display
+- [x] Wire Flutterwave payment flow
+- [x] Update Flutterwave secrets
+- [ ] Verify Supabase DONORMATCH connection status
