@@ -28,6 +28,7 @@ export function DonorMatchLanding() {
         <Features />
         <DashboardPreview />
         <BusinessModel />
+        <LatestNews />
         <CTA />
       </main>
       <Footer />
