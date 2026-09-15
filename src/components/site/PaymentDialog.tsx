@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CreditCard, Lock, Loader2 } from "lucide-react";
+import { CreditCard, ExternalLink, Lock, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +16,8 @@ export function PaymentDialog({
   reference,
   title,
   description,
-  onPaid,
+  customerEmail,
+  onPay,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -24,15 +25,20 @@ export function PaymentDialog({
   reference?: string;
   title: string;
   description: string;
-  onPaid: () => Promise<void> | void;
+  customerEmail?: string;
+  onPay: (email: string) => Promise<void> | void;
 }) {
   const [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState(customerEmail ?? "");
 
   async function pay() {
+    if (!email.trim()) return;
     setBusy(true);
-    await new Promise((r) => setTimeout(r, 1400));
-    await onPaid();
-    setBusy(false);
+    try {
+      await onPay(email.trim());
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -58,34 +64,22 @@ export function PaymentDialog({
           )}
         </div>
 
-        <div className="grid gap-3">
-          <div className="grid gap-2">
-            <Label htmlFor="card">Card number</Label>
-            <Input id="card" inputMode="numeric" placeholder="4084 0000 0000 0408" defaultValue="4084 0000 0000 0408" />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-2">
-              <Label htmlFor="exp">Expiry</Label>
-              <Input id="exp" placeholder="09/29" defaultValue="09/29" />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="cvv">CVV</Label>
-              <Input id="cvv" placeholder="123" defaultValue="123" />
-            </div>
-          </div>
+        <div className="grid gap-2">
+          <Label htmlFor="payment-email">Email for your payment receipt</Label>
+          <Input id="payment-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
         </div>
 
-        <Button variant="hero" size="lg" onClick={pay} disabled={busy}>
+        <Button variant="hero" size="lg" onClick={pay} disabled={busy || !email.trim()}>
           {busy ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" /> Processing payment…
+              <Loader2 className="h-4 w-4 animate-spin" /> Opening secure checkout…
             </>
           ) : (
-            <>Pay {formatNaira(amount)}</>
+            <>Pay securely with Flutterwave <ExternalLink /></>
           )}
         </Button>
         <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-          <Lock className="h-3 w-3" /> Demo checkout — no real card is charged yet.
+          <Lock className="h-3 w-3" /> Card details are entered securely on Flutterwave.
         </p>
       </DialogContent>
     </Dialog>

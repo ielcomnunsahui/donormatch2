@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Building2, Mail, CalendarCheck, Rocket, CreditCard, KeyRound } from "lucide-react";
@@ -62,6 +62,24 @@ function fmt(dateIso: string | null) {
 export default function InstitutionPage() {
   const [account, setAccount] = useState<Account | null>(null);
   const [emailStatus, setEmailStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const transactionId = query.get("transaction_id");
+    const reference = query.get("tx_ref");
+    if (!transactionId || !reference) return;
+    window.history.replaceState({}, "", window.location.pathname);
+    callFunction<{ account: Account }>("flutterwave-payment", {
+      action: "verify",
+      transaction_id: transactionId,
+      reference,
+    })
+      .then((res) => {
+        setAccount(res.account);
+        toast.success("Subscription payment verified");
+      })
+      .catch((error) => toast.error(error instanceof Error ? error.message : "Payment could not be verified"));
+  }, []);
 
   return (
     <PageShell>
@@ -268,18 +286,22 @@ function AccountPanel({
   const trialDays = daysLeft(account.trial_ends_at);
   const inTrial = account.status === "trial" && trialDays > 0;
 
-  async function pay() {
+  async function pay(email: string) {
     try {
-      const res = await callFunction<{ account: Account }>("institution-onboarding", {
-        action: "pay-subscription",
+      const pending = await callFunction<{ reference: string }>("institution-onboarding", {
+        action: "start-subscription-payment",
         email: account.email,
         access_code: account.access_code,
       });
-      onUpdate(res.account);
-      setPayOpen(false);
-      toast.success("Subscription payment successful");
+      const res = await callFunction<{ checkout_url: string }>("flutterwave-payment", {
+        action: "initialize",
+        reference: pending.reference,
+        email,
+        redirect_path: "/institution",
+      });
+      window.location.assign(res.checkout_url);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Payment failed");
+      toast.error(err instanceof Error ? err.message : "Secure checkout could not be opened");
     }
   }
 
@@ -331,7 +353,8 @@ function AccountPanel({
         amount={account.monthly_fee_ngn}
         title="Monthly subscription"
         description="Covers unlimited blood requests, donor matching, dashboard and inventory tracking for 30 days."
-        onPaid={pay}
+        customerEmail={account.email}
+        onPay={pay}
       />
     </div>
   );

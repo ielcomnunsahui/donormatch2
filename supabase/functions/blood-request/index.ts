@@ -33,12 +33,6 @@ const CreateSchema = z.object({
   access_code: z.string().trim().max(16).optional().nullable(),
 });
 
-const ConfirmSchema = z.object({
-  action: z.literal('confirm-payment'),
-  request_id: z.string().uuid(),
-  reference: z.string().trim().min(6).max(60),
-});
-
 type Client = ReturnType<typeof createClient>;
 
 function admin() {
@@ -155,6 +149,7 @@ Deno.serve(async (req) => {
         reference,
         amount_ngn: REQUEST_FEE_NGN,
         status: 'pending',
+        provider: 'flutterwave',
         payer_name: d.contact_person,
         payer_contact: d.phone,
         blood_request_id: request.id,
@@ -167,37 +162,6 @@ Deno.serve(async (req) => {
         reference,
         amount_ngn: REQUEST_FEE_NGN,
       });
-    }
-
-    if (body.action === 'confirm-payment') {
-      const parsed = ConfirmSchema.safeParse(body);
-      if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
-      const { request_id, reference } = parsed.data;
-
-      const { data: request, error: findError } = await supabase
-        .from('blood_requests')
-        .select('id, blood_type, state, payment_reference')
-        .eq('id', request_id)
-        .maybeSingle();
-      if (findError) return json({ error: findError.message }, 400);
-      if (!request || request.payment_reference !== reference) {
-        return json({ error: 'Request not found for that payment reference' }, 404);
-      }
-
-      const nowIso = new Date().toISOString();
-      await supabase.from('payments').update({ status: 'succeeded', paid_at: nowIso }).eq('reference', reference);
-      await supabase
-        .from('blood_requests')
-        .update({ payment_status: 'paid', status: 'matching' })
-        .eq('id', request_id);
-
-      const { compatible, matched } = await matchDonors(
-        supabase,
-        String(request.blood_type),
-        request.state ? String(request.state) : null,
-      );
-
-      return json({ ok: true, reference, matched_donors: matched, compatible_types: compatible });
     }
 
     return json({ error: 'Unknown action' }, 400);
