@@ -475,7 +475,7 @@ function CTA() {
 function Footer() {
   return (
     <footer className="border-t border-border bg-secondary/30">
-      <div className="container mx-auto px-4 py-14 grid gap-10 md:grid-cols-3">
+      <div className="container mx-auto px-4 py-14 grid gap-10 md:grid-cols-4">
         <div>
           <Logo />
           <p className="mt-4 text-sm text-muted-foreground max-w-xs">
@@ -483,22 +483,41 @@ function Footer() {
           </p>
         </div>
         <div>
-          <div className="font-semibold mb-3">Contact</div>
+          <div className="font-semibold mb-3">Get started</div>
           <ul className="text-sm text-muted-foreground space-y-2">
-            <li>Email: <a className="hover:text-foreground" href="mailto:hello@donormatch.ng">hello@donormatch.ng</a></li>
-            <li>Social: <a className="hover:text-foreground" href="#">@DonorMatchNG</a></li>
+            <li><Link to="/hospital" className="hover:text-foreground">Request Blood</Link></li>
+            <li><Link to="/donor" className="hover:text-foreground">Become a Donor</Link></li>
+            <li><Link to="/institution" className="hover:text-foreground">For Institutions</Link></li>
+            <li><Link to="/partner" className="hover:text-foreground">Partner With Us</Link></li>
           </ul>
         </div>
         <div>
           <div className="font-semibold mb-3">Explore</div>
           <ul className="text-sm text-muted-foreground space-y-2">
+            <li><Link to="/reports" className="hover:text-foreground">Newsroom</Link></li>
+            <li><Link to="/faq" className="hover:text-foreground">FAQ</Link></li>
             <li><a href="#how" className="hover:text-foreground">How it works</a></li>
             <li><a href="#features" className="hover:text-foreground">Features</a></li>
           </ul>
         </div>
+        <div>
+          <div className="font-semibold mb-3">Contact</div>
+          <ul className="text-sm text-muted-foreground space-y-2">
+            <li><Link to="/contact" className="hover:text-foreground">Contact us</Link></li>
+            <li>Email: <a className="hover:text-foreground" href="mailto:hello@donormatch.ng">hello@donormatch.ng</a></li>
+            <li>Social: <a className="hover:text-foreground" href="#">@DonorMatchNG</a></li>
+          </ul>
+        </div>
       </div>
-      <div className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} DonorMatch.ng — All rights reserved.
+      <div className="border-t border-border py-6">
+        <div className="container mx-auto flex flex-col items-center justify-between gap-3 px-4 text-xs text-muted-foreground sm:flex-row">
+          <p>© {new Date().getFullYear()} DonorMatch.ng — All rights reserved.</p>
+          <nav className="flex items-center gap-5">
+            <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
+            <Link to="/terms" className="hover:text-foreground">Terms</Link>
+            <Link to="/contact" className="hover:text-foreground">Contact</Link>
+          </nav>
+        </div>
       </div>
     </footer>
   );
