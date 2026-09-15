@@ -30,13 +30,15 @@ export default function AdminPage() {
         setChecking(false);
         return;
       }
-      const { data, error } = await supabase.rpc("has_role", {
-        _user_id: next.user.id,
-        _role: "admin",
-      });
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", next.user.id)
+        .eq("role", "admin")
+        .maybeSingle();
       if (!active) return;
       if (error) toast.error(error.message);
-      setIsAdmin(data === true);
+      setIsAdmin(!!data);
       setChecking(false);
     }
 
