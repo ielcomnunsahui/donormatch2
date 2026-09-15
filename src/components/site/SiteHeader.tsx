@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Droplet } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MobileNav } from "@/components/site/MobileNav";
 
 export function SiteHeader() {
   return (
