@@ -385,12 +385,14 @@ export type Database = {
           blood_request_id: string | null
           created_at: string
           currency: string
+          failure_reason: string | null
           id: string
           institution_account_id: string | null
           paid_at: string | null
           payer_contact: string | null
           payer_name: string | null
           provider: string
+          provider_transaction_id: string | null
           purpose: string
           reference: string
           status: string
@@ -401,12 +403,14 @@ export type Database = {
           blood_request_id?: string | null
           created_at?: string
           currency?: string
+          failure_reason?: string | null
           id?: string
           institution_account_id?: string | null
           paid_at?: string | null
           payer_contact?: string | null
           payer_name?: string | null
           provider?: string
+          provider_transaction_id?: string | null
           purpose: string
           reference: string
           status?: string
@@ -417,12 +421,14 @@ export type Database = {
           blood_request_id?: string | null
           created_at?: string
           currency?: string
+          failure_reason?: string | null
           id?: string
           institution_account_id?: string | null
           paid_at?: string | null
           payer_contact?: string | null
           payer_name?: string | null
           provider?: string
+          provider_transaction_id?: string | null
           purpose?: string
           reference?: string
           status?: string
