@@ -22,11 +22,13 @@ export function SiteHeader() {
           <Link to="/partner" className="hover:text-foreground">Partner</Link>
           <Link to="/reports" className="hover:text-foreground">Newsroom</Link>
           <Link to="/faq" className="hover:text-foreground">FAQ</Link>
+          <Link to="/contact" className="hover:text-foreground">Contact</Link>
         </nav>
         <div className="flex items-center gap-2">
-          <Button asChild variant="hero">
+          <Button asChild variant="hero" className="hidden sm:inline-flex">
             <Link to="/hospital">Request Blood</Link>
           </Button>
+          <MobileNav />
         </div>
       </div>
     </header>

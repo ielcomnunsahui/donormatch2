@@ -11,6 +11,8 @@ import {
   Navigation, Phone, Send, ShieldCheck, Sparkles, TrendingUp, UserCheck, Users
 } from "lucide-react";
 import heroMap from "@/assets/hero-map.jpg";
+import { MobileNav } from "@/components/site/MobileNav";
+import { LatestNews } from "@/components/site/LatestNews";
 
 export function DonorMatchLanding() {
   return (
