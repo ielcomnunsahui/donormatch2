@@ -53,19 +53,22 @@ function Nav() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         <Logo />
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-muted-foreground">
-          <a href="#problem" className="hover:text-foreground">Problem</a>
+        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
           <a href="#how" className="hover:text-foreground">How it works</a>
           <a href="#features" className="hover:text-foreground">Features</a>
-          <a href="#dashboard" className="hover:text-foreground">Dashboard</a>
+          <Link to="/institution" className="hover:text-foreground">For Institutions</Link>
+          <Link to="/reports" className="hover:text-foreground">Newsroom</Link>
+          <Link to="/faq" className="hover:text-foreground">FAQ</Link>
+          <Link to="/contact" className="hover:text-foreground">Contact</Link>
         </nav>
         <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" className="hidden sm:inline-flex">
+          <Button asChild variant="ghost" className="hidden lg:inline-flex">
             <Link to="/donor">Become a Donor</Link>
           </Button>
-          <Button asChild variant="hero">
+          <Button asChild variant="hero" className="hidden sm:inline-flex">
             <Link to="/hospital">Request Blood</Link>
           </Button>
+          <MobileNav />
         </div>
       </div>
     </header>
