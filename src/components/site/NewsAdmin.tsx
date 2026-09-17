@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Megaphone, Trash2, Upload } from "lucide-react";
+import { Megaphone, Pencil, Trash2, Upload, X, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 
 const SIGNED_URL_TTL_SECONDS = 60 * 60 * 24 * 365;
@@ -31,6 +41,7 @@ export function NewsAdmin() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("news");
   const [summary, setSummary] = useState("");
@@ -38,6 +49,9 @@ export function NewsAdmin() {
   const [driveUrl, setDriveUrl] = useState("");
   const [published, setPublished] = useState(true);
   const [file, setFile] = useState<File | null>(null);
+  const [existingImage, setExistingImage] = useState<string | null>(null);
+  const [fileKey, setFileKey] = useState(0);
+  const [pendingDelete, setPendingDelete] = useState<NewsRow | null>(null);
 
   async function load() {
     setLoading(true);
@@ -53,6 +67,33 @@ export function NewsAdmin() {
   useEffect(() => {
     void load();
   }, []);
+
+  function resetForm() {
+    setEditingId(null);
+    setTitle("");
+    setSummary("");
+    setBody("");
+    setDriveUrl("");
+    setCategory("news");
+    setPublished(true);
+    setFile(null);
+    setExistingImage(null);
+    setFileKey((k) => k + 1);
+  }
+
+  function startEdit(post: NewsRow) {
+    setEditingId(post.id);
+    setTitle(post.title);
+    setCategory(post.category);
+    setSummary(post.summary ?? "");
+    setBody(post.body ?? "");
+    setDriveUrl(post.drive_url ?? "");
+    setPublished(post.published);
+    setExistingImage(post.image_url);
+    setFile(null);
+    setFileKey((k) => k + 1);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   async function uploadImage(): Promise<string | null> {
     if (!file) return null;
@@ -77,8 +118,9 @@ export function NewsAdmin() {
     if (!title.trim()) return toast.error("A title is required.");
     setBusy(true);
     try {
-      const imageUrl = await uploadImage();
-      const { error } = await supabase.from("news_posts").insert({
+      const uploaded = await uploadImage();
+      const imageUrl = uploaded ?? existingImage;
+      const payload = {
         title: title.trim(),
         category,
         summary: summary.trim() || null,
@@ -86,16 +128,18 @@ export function NewsAdmin() {
         drive_url: driveUrl.trim() || null,
         image_url: imageUrl,
         published,
-      });
-      if (error) throw new Error(error.message);
-      toast.success(published ? "Announcement published" : "Draft saved");
-      setTitle("");
-      setSummary("");
-      setBody("");
-      setDriveUrl("");
-      setFile(null);
-      setCategory("news");
-      setPublished(true);
+      };
+
+      if (editingId) {
+        const { error } = await supabase.from("news_posts").update(payload).eq("id", editingId);
+        if (error) throw new Error(error.message);
+        toast.success("Announcement updated");
+      } else {
+        const { error } = await supabase.from("news_posts").insert(payload);
+        if (error) throw new Error(error.message);
+        toast.success(published ? "Announcement published" : "Draft saved");
+      }
+      resetForm();
       await load();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not save the announcement.");
@@ -118,6 +162,7 @@ export function NewsAdmin() {
     if (error) return toast.error(error.message);
     toast.success("Announcement deleted");
     setPosts((prev) => prev.filter((p) => p.id !== post.id));
+    if (editingId === post.id) resetForm();
   }
 
   return (
@@ -129,8 +174,10 @@ export function NewsAdmin() {
               <Megaphone className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="font-semibold">New announcement</h2>
-              <p className="text-sm text-muted-foreground">Publishes to the public newsroom.</p>
+              <h2 className="font-semibold">{editingId ? "Edit announcement" : "New announcement"}</h2>
+              <p className="text-sm text-muted-foreground">
+                {editingId ? "Changes go live as soon as you save." : "Publishes to the public newsroom."}
+              </p>
             </div>
           </div>
 
@@ -181,6 +228,9 @@ export function NewsAdmin() {
                 maxLength={5000}
                 rows={5}
               />
+              <p className="text-xs text-muted-foreground">
+                Any web address you paste here becomes a clickable link in the newsroom.
+              </p>
             </div>
 
             <div className="grid gap-2">
@@ -196,7 +246,23 @@ export function NewsAdmin() {
 
             <div className="grid gap-2">
               <Label htmlFor="news-photo">Photo (optional, max 10 MB)</Label>
+              {existingImage && !file && (
+                <div className="flex items-center gap-3 rounded-lg border border-border p-2">
+                  <img src={existingImage} alt="Current" className="h-14 w-14 rounded-md object-contain" />
+                  <span className="text-xs text-muted-foreground">Current photo</span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="ml-auto"
+                    onClick={() => setExistingImage(null)}
+                  >
+                    <X className="h-4 w-4" /> Remove
+                  </Button>
+                </div>
+              )}
               <Input
+                key={fileKey}
                 id="news-photo"
                 type="file"
                 accept="image/*"
@@ -212,10 +278,17 @@ export function NewsAdmin() {
               <Switch id="news-published" checked={published} onCheckedChange={setPublished} />
             </div>
 
-            <Button type="submit" variant="hero" disabled={busy}>
-              <Upload className="h-4 w-4" />
-              {busy ? "Saving…" : published ? "Publish announcement" : "Save draft"}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" variant="hero" disabled={busy} className="flex-1">
+                <Upload className="h-4 w-4" />
+                {busy ? "Saving…" : editingId ? "Update announcement" : published ? "Publish announcement" : "Save draft"}
+              </Button>
+              {editingId && (
+                <Button type="button" variant="outline" onClick={resetForm} disabled={busy}>
+                  Cancel
+                </Button>
+              )}
+            </div>
           </form>
         </CardContent>
       </Card>
@@ -231,28 +304,54 @@ export function NewsAdmin() {
           </div>
         ) : (
           posts.map((post) => (
-            <Card key={post.id} className="border-border/60">
-              <CardContent className="p-5 flex flex-wrap items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold">{post.title}</span>
-                    <Badge variant="secondary" className="capitalize">
-                      {post.category}
-                    </Badge>
-                    <Badge className={post.published ? "bg-emerald-600 text-white" : ""}>
-                      {post.published ? "published" : "draft"}
-                    </Badge>
-                  </div>
-                  {post.summary && <p className="mt-2 text-sm text-muted-foreground">{post.summary}</p>}
-                  <div className="mt-1 text-xs text-muted-foreground">
-                    {new Date(post.published_at).toLocaleString()}
+            <Card
+              key={post.id}
+              className={`border-border/60 ${editingId === post.id ? "ring-2 ring-primary" : ""}`}
+            >
+              <CardContent className="flex flex-wrap items-start justify-between gap-4 p-5">
+                <div className="flex min-w-0 gap-4">
+                  {post.image_url && (
+                    <img
+                      src={post.image_url}
+                      alt={post.title}
+                      loading="lazy"
+                      className="h-16 w-16 shrink-0 rounded-md bg-muted object-contain"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold">{post.title}</span>
+                      <Badge variant="secondary" className="capitalize">
+                        {post.category}
+                      </Badge>
+                      <Badge className={post.published ? "bg-emerald-600 text-white" : ""}>
+                        {post.published ? "published" : "draft"}
+                      </Badge>
+                    </div>
+                    {post.summary && <p className="mt-2 text-sm text-muted-foreground">{post.summary}</p>}
+                    {post.drive_url && (
+                      <a
+                        href={post.drive_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-flex items-center gap-1 text-xs text-primary underline underline-offset-2"
+                      >
+                        Attached link <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                    <div className="mt-1 text-xs text-muted-foreground">
+                      {new Date(post.published_at).toLocaleString()}
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
+                  <Button variant="outline" size="sm" onClick={() => startEdit(post)}>
+                    <Pencil className="h-4 w-4" /> Edit
+                  </Button>
                   <Button variant="outline" size="sm" onClick={() => togglePublished(post)}>
                     {post.published ? "Unpublish" : "Publish"}
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => remove(post)}>
+                  <Button variant="ghost" size="sm" onClick={() => setPendingDelete(post)}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -261,6 +360,28 @@ export function NewsAdmin() {
           ))
         )}
       </div>
+
+      <AlertDialog open={!!pendingDelete} onOpenChange={(open) => !open && setPendingDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this announcement?</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{pendingDelete?.title}” will be removed from the newsroom. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (pendingDelete) void remove(pendingDelete);
+                setPendingDelete(null);
+              }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
