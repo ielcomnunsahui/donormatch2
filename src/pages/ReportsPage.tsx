@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { linkify } from "@/lib/linkify";
 
 export type NewsPost = {
   id: string;
@@ -111,10 +112,10 @@ export default function ReportsPage() {
                     </span>
                   </div>
                   <DialogTitle className="pr-6 text-2xl leading-tight sm:text-3xl">{selectedPost.title}</DialogTitle>
-                  {selectedPost.summary && <DialogDescription className="pt-2 text-base leading-relaxed">{selectedPost.summary}</DialogDescription>}
+                  {selectedPost.summary && <DialogDescription className="pt-2 text-base leading-relaxed">{linkify(selectedPost.summary)}</DialogDescription>}
                 </DialogHeader>
                 {selectedPost.body && (
-                  <div className="mt-6 whitespace-pre-line text-[15px] leading-7 text-foreground/85">{selectedPost.body}</div>
+                  <div className="mt-6 whitespace-pre-line text-[15px] leading-7 text-foreground/85">{linkify(selectedPost.body)}</div>
                 )}
                 {selectedPost.drive_url && (
                   <Button asChild variant="soft" className="mt-7">
