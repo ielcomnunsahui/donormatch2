@@ -78,14 +78,19 @@ hello@donormatch.ng`;
 }
 
 async function trySend(to: string, subject: string, body: string) {
-  const key = Deno.env.get('RESEND_API_KEY');
-  if (!key) return { status: 'queued', error: 'No email provider key configured' };
+  const apiKey = Deno.env.get('RESEND_API_KEY');
+  const lovableKey = Deno.env.get('LOVABLE_API_KEY');
+  if (!apiKey || !lovableKey) return { status: 'queued', error: 'No email provider key configured' };
   try {
-    const res = await fetch('https://api.resend.com/emails', {
+    const res = await fetch('https://connector-gateway.lovable.dev/resend/emails', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: `Bearer ${lovableKey}`,
+        'X-Connection-Api-Key': apiKey,
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify({
-        from: 'DonorMatch.ng <onboarding@resend.dev>',
+        from: 'DonorMatch.ng <hello@donormatch.ng>',
         to: [to],
         subject,
         text: body,
