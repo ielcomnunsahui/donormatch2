@@ -41,6 +41,8 @@ type CreateResult = {
   amount_ngn?: number;
   matched_donors?: number;
   compatible_types?: string[];
+  alert_status?: string | null;
+  alert_error?: string | null;
 };
 
 export default function HospitalPage() {
