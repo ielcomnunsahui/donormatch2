@@ -37,6 +37,7 @@ export default function DonorPage() {
   const [lga, setLga] = useState("");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
+  const [donorCode, setDonorCode] = useState<string | null>(null);
 
   function useMyLocation() {
     if (!navigator.geolocation) {
@@ -115,7 +116,7 @@ export default function DonorPage() {
       p_latitude: payload.latitude,
       p_longitude: payload.longitude,
       p_last_donation_date: payload.last_donation_date,
-    });
+    } as never);
     setSubmitting(false);
     if (error) {
       toast.error(error.message);
