@@ -1,6 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3.23.8';
+import { dispatchEmergency } from '../_shared/n8n.ts';
 
 const InitializeSchema = z.object({
   action: z.literal('initialize'),
