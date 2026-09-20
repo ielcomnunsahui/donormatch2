@@ -52,7 +52,9 @@ export default function HospitalPage() {
   const [hospitalName, setHospitalName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [payment, setPayment] = useState<{ requestId: string; reference: string } | null>(null);
-  const [result, setResult] = useState<{ matched: number; types: string[]; paid: boolean } | null>(null);
+  const [result, setResult] = useState<{ matched: number; types: string[]; paid: boolean; alert?: string | null } | null>(
+    null,
+  );
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
@@ -62,13 +64,16 @@ export default function HospitalPage() {
     if (!transactionId || !reference || !requestId) return;
     window.history.replaceState({}, "", window.location.pathname);
     setSubmitting(true);
-    callFunction<{ matched_donors: number; compatible_types: string[] }>("flutterwave-payment", {
-      action: "verify",
-      transaction_id: transactionId,
-      reference,
-    })
+    callFunction<{ matched_donors: number; compatible_types: string[]; alert_status?: string | null }>(
+      "flutterwave-payment",
+      {
+        action: "verify",
+        transaction_id: transactionId,
+        reference,
+      },
+    )
       .then((res) => {
-        setResult({ matched: res.matched_donors, types: res.compatible_types, paid: true });
+        setResult({ matched: res.matched_donors, types: res.compatible_types, paid: true, alert: res.alert_status });
         toast.success("Payment verified — matching started");
       })
       .catch((error) => toast.error(error instanceof Error ? error.message : "Payment could not be verified"))
