@@ -190,6 +190,26 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
 
   useEffect(() => { load(); }, []);
 
+  async function resendAlert(id: string) {
+    setResending(id);
+    try {
+      const res = await callFunction<{ status: string; matched_donors: number | null }>("n8n-emergency", {
+        action: "retry",
+        request_id: id,
+      });
+      toast.success(
+        res.matched_donors === null
+          ? "Emergency alert sent to the matching workflow"
+          : `Emergency alert sent — ${res.matched_donors} donors contacted`,
+      );
+      await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "The alert could not be sent");
+    } finally {
+      setResending(null);
+    }
+  }
+
   async function updateStatus(id: string, status: string) {
     const { error } = await supabase.from("blood_requests").update({ status }).eq("id", id);
     if (error) return toast.error(error.message);
