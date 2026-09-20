@@ -53,7 +53,7 @@ async function flutterwave(path: string, init?: RequestInit) {
   return payload;
 }
 
-async function paymentResult(reference: string) {
+async function paymentResult(reference: string, alert?: { status: string; matched_donors: number | null; error?: string }) {
   const supabase = admin();
   const { data: payment } = await supabase
     .from('payments')
