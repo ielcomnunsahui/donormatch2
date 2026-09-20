@@ -322,6 +322,7 @@ function AccountPanel({
         </div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <Info label="DonorMatch ID" value={account.institution_code ?? "—"} mono />
           <Info label="Access code" value={account.access_code} mono />
           <Info label="Proposal email" value={emailStatus === "sent" ? "Sent to your inbox" : emailStatus === "queued" ? "Queued for delivery" : fmt(account.proposal_sent_at)} />
           <Info label="Free trial ends" value={fmt(account.trial_ends_at)} />
