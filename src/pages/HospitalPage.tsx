@@ -116,7 +116,12 @@ export default function HospitalPage() {
       if (res.payment_required && res.reference) {
         setPayment({ requestId: res.request_id, reference: res.reference });
       } else {
-        setResult({ matched: res.matched_donors ?? 0, types: res.compatible_types ?? [], paid: false });
+        setResult({
+          matched: res.matched_donors ?? 0,
+          types: res.compatible_types ?? [],
+          paid: false,
+          alert: res.alert_status,
+        });
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong");
