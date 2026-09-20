@@ -120,6 +120,7 @@ function publicAccount(a: Record<string, unknown>) {
     next_billing_at: a.next_billing_at,
     monthly_fee_ngn: a.monthly_fee_ngn,
     access_code: a.access_code,
+    institution_code: a.institution_code,
   };
 }
 
@@ -172,12 +173,16 @@ Deno.serve(async (req) => {
         .single();
       if (error) return json({ error: error.message }, 400);
 
-      await supabase.from('hospitals').insert({
-        name: d.institution_name,
-        state: d.state,
-        lga: d.lga,
-        is_registered: true,
-      });
+      const { data: hospitalRow } = await supabase
+        .from('hospitals')
+        .insert({
+          name: d.institution_name,
+          state: d.state,
+          lga: d.lga,
+          is_registered: true,
+        })
+        .select('hospital_code')
+        .single();
 
       const { subject, body: text } = proposalEmail(
         d.institution_name,
