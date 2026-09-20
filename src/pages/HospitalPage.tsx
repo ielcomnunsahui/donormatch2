@@ -205,6 +205,14 @@ export default function HospitalPage() {
                 <p className="mt-3 text-sm text-muted-foreground">
                   Compatible donor blood types being alerted inside your geofence.
                 </p>
+                {result.alert === "sent" && (
+                  <p className="mt-2 text-sm text-emerald-600">Nearby donors have been contacted by email.</p>
+                )}
+                {result.alert && result.alert !== "sent" && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Our team is finalising your donor alerts and will follow up shortly.
+                  </p>
+                )}
               </CardContent>
             </Card>
           </div>
