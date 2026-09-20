@@ -160,12 +160,28 @@ export default function DonorPage() {
 
       <section className="container mx-auto px-4 py-16" id="form">
         {done ? (
-          <SuccessState
-            title="Welcome to the network!"
-            message="You're now part of the DonorMatch.ng community. We'll reach out when there's a matched request nearby."
-            onReset={() => setDone(false)}
-            resetLabel="Register someone else"
-          />
+          <div className="mx-auto max-w-2xl">
+            <SuccessState
+              title="Welcome to the network!"
+              message="You're now part of the DonorMatch.ng community. We'll reach out when there's a matched request nearby."
+              onReset={() => {
+                setDone(false);
+                setDonorCode(null);
+              }}
+              resetLabel="Register someone else"
+            />
+            {donorCode && (
+              <Card className="mt-6 border-border/60 shadow-soft">
+                <CardContent className="p-6 text-center">
+                  <p className="text-sm text-muted-foreground">Your DonorMatch ID</p>
+                  <p className="mt-2 text-3xl font-bold tracking-widest text-primary">{donorCode}</p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Keep this ID — quote it whenever you contact us or arrive at a donation centre.
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
         ) : (
           <div className="mx-auto max-w-2xl rounded-2xl border border-border bg-card p-8 shadow-soft">
             <h2 className="text-2xl font-bold">Donor registration</h2>
