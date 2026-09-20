@@ -1,6 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3.23.8';
+import { dispatchEmergency } from '../_shared/n8n.ts';
 
 const REQUEST_FEE_NGN = 5000;
 
@@ -111,12 +112,15 @@ Deno.serve(async (req) => {
         if (error) return json({ error: error.message }, 400);
 
         const { compatible, matched } = await matchDonors(supabase, d.blood_type, d.state);
+        const alert = await dispatchEmergency(supabase, String(request.id));
         return json({
           request_id: request.id,
           payment_required: false,
           institution_name: account.institution_name,
-          matched_donors: matched,
+          matched_donors: alert.matched_donors ?? matched,
           compatible_types: compatible,
+          alert_status: alert.status,
+          alert_error: alert.error ?? null,
         });
       }
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { HandHeart, BellRing, Gift } from "lucide-react";
+import { HandHeart, BellRing, Gift, MapPin } from "lucide-react";
 import { PageShell } from "@/components/site/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
@@ -19,9 +19,12 @@ const bloodTypes = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 const schema = z.object({
   full_name: z.string().trim().min(2, "Full name is required").max(80),
   phone: z.string().trim().min(7, "Valid phone required").max(20),
+  email: z.string().trim().email("Valid email required").max(160),
+  gender: z.string().min(1, "Select gender"),
   blood_type: z.string().min(1, "Select blood type"),
   state: z.string().trim().min(2, "Select your state"),
   lga: z.string().trim().min(2, "Select your local government / town"),
+  address: z.string().trim().max(200).optional().or(z.literal("")),
   last_donation_date: z.string().optional().or(z.literal("")),
   availability: z.string().min(1, "Select availability"),
   consent: z.literal(true, { errorMap: () => ({ message: "Consent is required" }) }),
@@ -32,6 +35,43 @@ export default function DonorPage() {
   const [done, setDone] = useState(false);
   const [state, setState] = useState("");
   const [lga, setLga] = useState("");
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+
+  function useMyLocation() {
+    if (!navigator.geolocation) {
+      toast.error("Your browser cannot share a location");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setLocating(false);
+        toast.success("Location added — we can match you to nearby emergencies");
+      },
+      () => {
+        setLocating(false);
+        toast.error("We could not read your location. We'll use your state and area instead.");
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  }
+
+  async function resolveCoords(stateName: string, lgaName: string) {
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&country=Nigeria&state=${encodeURIComponent(
+          stateName,
+        )}&city=${encodeURIComponent(lgaName)}`,
+      );
+      const rows = (await res.json()) as Array<{ lat: string; lon: string }>;
+      if (!rows?.length) return null;
+      return { lat: Number(rows[0].lat), lng: Number(rows[0].lon) };
+    } catch {
+      return null;
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -48,13 +88,19 @@ export default function DonorPage() {
       return;
     }
     setSubmitting(true);
+    const point = coords ?? (await resolveCoords(parsed.data.state, parsed.data.lga));
     const payload = {
       full_name: parsed.data.full_name,
       phone: parsed.data.phone,
+      email: parsed.data.email,
+      gender: parsed.data.gender,
+      address: parsed.data.address || null,
       blood_type: parsed.data.blood_type,
       availability: parsed.data.availability,
       consent: true,
       city: `${parsed.data.lga}, ${parsed.data.state}`,
+      latitude: point?.lat ?? null,
+      longitude: point?.lng ?? null,
       last_donation_date: parsed.data.last_donation_date || null,
     };
     const { error } = await supabase.from("donor_registrations").insert(payload);
@@ -113,6 +159,19 @@ export default function DonorPage() {
             <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
               <Field label="Full name" id="full_name"><Input id="full_name" name="full_name" required maxLength={80} /></Field>
               <Field label="Phone number" id="phone"><Input id="phone" name="phone" type="tel" required maxLength={20} /></Field>
+              <Field label="Email address" id="email">
+                <Input id="email" name="email" type="email" required maxLength={160} />
+              </Field>
+              <Field label="Gender" id="gender">
+                <Select name="gender" required>
+                  <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="female">Female</SelectItem>
+                    <SelectItem value="male">Male</SelectItem>
+                    <SelectItem value="other">Prefer not to say</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
               <Field label="Blood type" id="blood_type">
                 <Select name="blood_type" required>
                   <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
@@ -133,9 +192,22 @@ export default function DonorPage() {
                 <StatePicker value={state} onChange={(v) => { setState(v); setLga(""); }} />
                 <LgaPicker state={state} value={lga} onChange={setLga} />
               </div>
+              <Field label="Street address (optional)" id="address">
+                <Input id="address" name="address" maxLength={200} placeholder="House number and street" />
+              </Field>
               <Field label="Last donation date (optional)" id="last_donation_date">
                 <Input id="last_donation_date" name="last_donation_date" type="date" />
               </Field>
+              <div className="sm:col-span-2 flex flex-wrap items-center gap-3 rounded-lg border border-border p-4">
+                <Button type="button" variant="outline" size="sm" onClick={useMyLocation} disabled={locating}>
+                  <MapPin className="h-4 w-4" /> {locating ? "Getting location…" : "Use my location"}
+                </Button>
+                <span className="text-sm text-muted-foreground">
+                  {coords
+                    ? "Location added — you'll be matched to the closest emergencies."
+                    : "Optional. Helps us alert you only for emergencies near you."}
+                </span>
+              </div>
               <label className="sm:col-span-2 flex items-start gap-3 text-sm text-muted-foreground rounded-lg border border-border p-4">
                 <Checkbox name="consent" id="consent" />
                 <span>I consent to being contacted by DonorMatch.ng for matched blood requests in my area. My data will be kept private.</span>

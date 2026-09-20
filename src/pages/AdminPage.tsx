@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ShieldCheck, LogOut, Droplet, HandHeart, Building2, RefreshCw } from "lucide-react";
+import { ShieldCheck, LogOut, Droplet, HandHeart, Building2, RefreshCw, Send } from "lucide-react";
+import { callFunction } from "@/lib/api";
 import { PageShell } from "@/components/site/SiteHeader";
 import { NewsAdmin } from "@/components/site/NewsAdmin";
 import { Toaster } from "@/components/ui/sonner";
@@ -139,10 +140,13 @@ function LoginCard() {
 type BloodRequest = {
   id: string; hospital_name: string; contact_person: string; phone: string; location: string;
   blood_type: string; units: number; urgency: string; status: string; created_at: string;
+  n8n_status: string | null; n8n_sent_at: string | null; n8n_matched_count: number | null;
+  n8n_error: string | null;
 };
 type DonorRegistration = {
   id: string; full_name: string; phone: string; blood_type: string; city: string;
   availability: string; last_donation_date: string | null; created_at: string;
+  email: string | null; gender: string | null;
 };
 type PartnerInquiry = {
   id: string; organization: string; contact_person: string; email: string; phone: string;
@@ -165,6 +169,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [resending, setResending] = useState<string | null>(null);
 
   async function load() {
     setLoading(true);
@@ -185,6 +190,26 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   }
 
   useEffect(() => { load(); }, []);
+
+  async function resendAlert(id: string) {
+    setResending(id);
+    try {
+      const res = await callFunction<{ status: string; matched_donors: number | null }>("n8n-emergency", {
+        action: "retry",
+        request_id: id,
+      });
+      toast.success(
+        res.matched_donors === null
+          ? "Emergency alert sent to the matching workflow"
+          : `Emergency alert sent — ${res.matched_donors} donors contacted`,
+      );
+      await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "The alert could not be sent");
+    } finally {
+      setResending(null);
+    }
+  }
 
   async function updateStatus(id: string, status: string) {
     const { error } = await supabase.from("blood_requests").update({ status }).eq("id", id);
@@ -245,16 +270,44 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                         {r.contact_person} · {r.phone} · {r.location}
                       </div>
                       <div className="text-xs text-muted-foreground mt-1">{new Date(r.created_at).toLocaleString()}</div>
+                      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                        <Badge
+                          variant={r.n8n_status === "sent" ? "default" : r.n8n_status === "failed" ? "destructive" : "outline"}
+                        >
+                          {r.n8n_status === "sent"
+                            ? "Donor alert sent"
+                            : r.n8n_status === "failed"
+                              ? "Donor alert failed"
+                              : "Donor alert not sent"}
+                        </Badge>
+                        {r.n8n_sent_at && (
+                          <span className="text-muted-foreground">{new Date(r.n8n_sent_at).toLocaleString()}</span>
+                        )}
+                        {typeof r.n8n_matched_count === "number" && (
+                          <span className="text-muted-foreground">{r.n8n_matched_count} donors contacted</span>
+                        )}
+                      </div>
+                      {r.n8n_error && <p className="mt-1 text-xs text-destructive">{r.n8n_error}</p>}
                     </div>
-                    <Select value={r.status} onValueChange={(v) => updateStatus(r.id, v)}>
-                      <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="pending">Pending</SelectItem>
-                        <SelectItem value="matched">Matched</SelectItem>
-                        <SelectItem value="fulfilled">Fulfilled</SelectItem>
-                        <SelectItem value="cancelled">Cancelled</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <div className="grid gap-2 justify-items-stretch">
+                      <Select value={r.status} onValueChange={(v) => updateStatus(r.id, v)}>
+                        <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="pending">Pending</SelectItem>
+                          <SelectItem value="matched">Matched</SelectItem>
+                          <SelectItem value="fulfilled">Fulfilled</SelectItem>
+                          <SelectItem value="cancelled">Cancelled</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={resending === r.id}
+                        onClick={() => resendAlert(r.id)}
+                      >
+                        <Send className="h-4 w-4" /> {resending === r.id ? "Sending…" : "Resend alert"}
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               ))}
@@ -274,7 +327,9 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                       <Badge>{d.availability}</Badge>
                     </div>
                     <div className="text-sm text-muted-foreground mt-2">
-                      {d.phone} · {d.city}
+                      {d.phone}
+                      {d.email && ` · ${d.email}`} · {d.city}
+                      {d.gender && ` · ${d.gender}`}
                       {d.last_donation_date && ` · Last donated ${d.last_donation_date}`}
                     </div>
                     <div className="text-xs text-muted-foreground mt-1">{new Date(d.created_at).toLocaleString()}</div>

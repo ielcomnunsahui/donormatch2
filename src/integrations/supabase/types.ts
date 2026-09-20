@@ -21,8 +21,16 @@ export type Database = {
           created_at: string
           hospital_name: string
           id: string
+          latitude: number | null
           lga: string | null
           location: string
+          longitude: number | null
+          n8n_error: string | null
+          n8n_hospital_id: string | null
+          n8n_matched_count: number | null
+          n8n_response: Json | null
+          n8n_sent_at: string | null
+          n8n_status: string | null
           patient_name: string | null
           payment_amount_ngn: number
           payment_reference: string | null
@@ -41,8 +49,16 @@ export type Database = {
           created_at?: string
           hospital_name: string
           id?: string
+          latitude?: number | null
           lga?: string | null
           location: string
+          longitude?: number | null
+          n8n_error?: string | null
+          n8n_hospital_id?: string | null
+          n8n_matched_count?: number | null
+          n8n_response?: Json | null
+          n8n_sent_at?: string | null
+          n8n_status?: string | null
           patient_name?: string | null
           payment_amount_ngn?: number
           payment_reference?: string | null
@@ -61,8 +77,16 @@ export type Database = {
           created_at?: string
           hospital_name?: string
           id?: string
+          latitude?: number | null
           lga?: string | null
           location?: string
+          longitude?: number | null
+          n8n_error?: string | null
+          n8n_hospital_id?: string | null
+          n8n_matched_count?: number | null
+          n8n_response?: Json | null
+          n8n_sent_at?: string | null
+          n8n_status?: string | null
           patient_name?: string | null
           payment_amount_ngn?: number
           payment_reference?: string | null
@@ -79,38 +103,53 @@ export type Database = {
       }
       donor_registrations: {
         Row: {
+          address: string | null
           availability: string
           blood_type: string
           city: string
           consent: boolean
           created_at: string
+          email: string | null
           full_name: string
+          gender: string | null
           id: string
           last_donation_date: string | null
+          latitude: number | null
+          longitude: number | null
           phone: string
           updated_at: string
         }
         Insert: {
+          address?: string | null
           availability: string
           blood_type: string
           city: string
           consent?: boolean
           created_at?: string
+          email?: string | null
           full_name: string
+          gender?: string | null
           id?: string
           last_donation_date?: string | null
+          latitude?: number | null
+          longitude?: number | null
           phone: string
           updated_at?: string
         }
         Update: {
+          address?: string | null
           availability?: string
           blood_type?: string
           city?: string
           consent?: boolean
           created_at?: string
+          email?: string | null
           full_name?: string
+          gender?: string | null
           id?: string
           last_donation_date?: string | null
+          latitude?: number | null
+          longitude?: number | null
           phone?: string
           updated_at?: string
         }
@@ -169,6 +208,7 @@ export type Database = {
           id: string
           is_registered: boolean
           lga: string | null
+          n8n_hospital_id: string | null
           name: string
           state: string
           updated_at: string
@@ -178,6 +218,7 @@ export type Database = {
           id?: string
           is_registered?: boolean
           lga?: string | null
+          n8n_hospital_id?: string | null
           name: string
           state: string
           updated_at?: string
@@ -187,6 +228,7 @@ export type Database = {
           id?: string
           is_registered?: boolean
           lga?: string | null
+          n8n_hospital_id?: string | null
           name?: string
           state?: string
           updated_at?: string

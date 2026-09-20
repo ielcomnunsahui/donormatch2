@@ -41,6 +41,8 @@ type CreateResult = {
   amount_ngn?: number;
   matched_donors?: number;
   compatible_types?: string[];
+  alert_status?: string | null;
+  alert_error?: string | null;
 };
 
 export default function HospitalPage() {
@@ -50,7 +52,9 @@ export default function HospitalPage() {
   const [hospitalName, setHospitalName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [payment, setPayment] = useState<{ requestId: string; reference: string } | null>(null);
-  const [result, setResult] = useState<{ matched: number; types: string[]; paid: boolean } | null>(null);
+  const [result, setResult] = useState<{ matched: number; types: string[]; paid: boolean; alert?: string | null } | null>(
+    null,
+  );
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
@@ -60,13 +64,16 @@ export default function HospitalPage() {
     if (!transactionId || !reference || !requestId) return;
     window.history.replaceState({}, "", window.location.pathname);
     setSubmitting(true);
-    callFunction<{ matched_donors: number; compatible_types: string[] }>("flutterwave-payment", {
-      action: "verify",
-      transaction_id: transactionId,
-      reference,
-    })
+    callFunction<{ matched_donors: number; compatible_types: string[]; alert_status?: string | null }>(
+      "flutterwave-payment",
+      {
+        action: "verify",
+        transaction_id: transactionId,
+        reference,
+      },
+    )
       .then((res) => {
-        setResult({ matched: res.matched_donors, types: res.compatible_types, paid: true });
+        setResult({ matched: res.matched_donors, types: res.compatible_types, paid: true, alert: res.alert_status });
         toast.success("Payment verified — matching started");
       })
       .catch((error) => toast.error(error instanceof Error ? error.message : "Payment could not be verified"))
@@ -109,7 +116,12 @@ export default function HospitalPage() {
       if (res.payment_required && res.reference) {
         setPayment({ requestId: res.request_id, reference: res.reference });
       } else {
-        setResult({ matched: res.matched_donors ?? 0, types: res.compatible_types ?? [], paid: false });
+        setResult({
+          matched: res.matched_donors ?? 0,
+          types: res.compatible_types ?? [],
+          paid: false,
+          alert: res.alert_status,
+        });
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong");
@@ -193,6 +205,14 @@ export default function HospitalPage() {
                 <p className="mt-3 text-sm text-muted-foreground">
                   Compatible donor blood types being alerted inside your geofence.
                 </p>
+                {result.alert === "sent" && (
+                  <p className="mt-2 text-sm text-emerald-600">Nearby donors have been contacted by email.</p>
+                )}
+                {result.alert && result.alert !== "sent" && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Our team is finalising your donor alerts and will follow up shortly.
+                  </p>
+                )}
               </CardContent>
             </Card>
           </div>
