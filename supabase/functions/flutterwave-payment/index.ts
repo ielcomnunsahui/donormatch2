@@ -119,9 +119,13 @@ async function verifyAndFulfill(reference: string, transactionId: string) {
     .eq('status', 'pending')
     .select('id');
 
+  let alert: { status: string; matched_donors: number | null; error?: string } | undefined;
+
   if (claimed?.length) {
     if (payment.blood_request_id) {
       await supabase.from('blood_requests').update({ payment_status: 'paid', status: 'matching' }).eq('id', payment.blood_request_id);
+      const dispatched = await dispatchEmergency(supabase, String(payment.blood_request_id));
+      alert = { status: dispatched.status, matched_donors: dispatched.matched_donors, error: dispatched.error };
     } else if (payment.institution_account_id) {
       const { data: account } = await supabase.from('institution_accounts').select('next_billing_at').eq('id', payment.institution_account_id).single();
       const current = account?.next_billing_at ? new Date(account.next_billing_at) : now;
@@ -130,7 +134,7 @@ async function verifyAndFulfill(reference: string, transactionId: string) {
       await supabase.from('institution_accounts').update({ status: 'active', next_billing_at: base.toISOString() }).eq('id', payment.institution_account_id);
     }
   }
-  return paymentResult(reference);
+  return paymentResult(reference, alert);
 }
 
 Deno.serve(async (req) => {
