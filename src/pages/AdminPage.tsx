@@ -323,6 +323,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                   <CardContent className="p-5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold">{d.full_name}</span>
+                      {d.donor_code && <Badge variant="outline" className="font-mono">{d.donor_code}</Badge>}
                       <Badge variant="secondary">{d.blood_type}</Badge>
                       <Badge>{d.availability}</Badge>
                     </div>
