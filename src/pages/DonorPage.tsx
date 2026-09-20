@@ -192,9 +192,22 @@ export default function DonorPage() {
                 <StatePicker value={state} onChange={(v) => { setState(v); setLga(""); }} />
                 <LgaPicker state={state} value={lga} onChange={setLga} />
               </div>
+              <Field label="Street address (optional)" id="address">
+                <Input id="address" name="address" maxLength={200} placeholder="House number and street" />
+              </Field>
               <Field label="Last donation date (optional)" id="last_donation_date">
                 <Input id="last_donation_date" name="last_donation_date" type="date" />
               </Field>
+              <div className="sm:col-span-2 flex flex-wrap items-center gap-3 rounded-lg border border-border p-4">
+                <Button type="button" variant="outline" size="sm" onClick={useMyLocation} disabled={locating}>
+                  <MapPin className="h-4 w-4" /> {locating ? "Getting location…" : "Use my location"}
+                </Button>
+                <span className="text-sm text-muted-foreground">
+                  {coords
+                    ? "Location added — you'll be matched to the closest emergencies."
+                    : "Optional. Helps us alert you only for emergencies near you."}
+                </span>
+              </div>
               <label className="sm:col-span-2 flex items-start gap-3 text-sm text-muted-foreground rounded-lg border border-border p-4">
                 <Checkbox name="consent" id="consent" />
                 <span>I consent to being contacted by DonorMatch.ng for matched blood requests in my area. My data will be kept private.</span>
