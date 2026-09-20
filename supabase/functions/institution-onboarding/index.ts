@@ -201,7 +201,11 @@ Deno.serve(async (req) => {
         error: sent.error,
       });
 
-      return json({ account: publicAccount(account), email_status: sent.status });
+      return json({
+        account: publicAccount(account),
+        hospital_code: hospitalRow?.hospital_code ?? null,
+        email_status: sent.status,
+      });
     }
 
     if (body.action === 'status' || body.action === 'start-subscription-payment') {
