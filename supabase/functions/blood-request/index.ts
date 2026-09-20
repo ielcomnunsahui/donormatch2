@@ -112,12 +112,15 @@ Deno.serve(async (req) => {
         if (error) return json({ error: error.message }, 400);
 
         const { compatible, matched } = await matchDonors(supabase, d.blood_type, d.state);
+        const alert = await dispatchEmergency(supabase, String(request.id));
         return json({
           request_id: request.id,
           payment_required: false,
           institution_name: account.institution_name,
-          matched_donors: matched,
+          matched_donors: alert.matched_donors ?? matched,
           compatible_types: compatible,
+          alert_status: alert.status,
+          alert_error: alert.error ?? null,
         });
       }
 
