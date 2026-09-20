@@ -34,6 +34,7 @@ type Account = {
   next_billing_at: string | null;
   monthly_fee_ngn: number;
   access_code: string;
+  institution_code: string | null;
 };
 
 const registerSchema = z.object({
