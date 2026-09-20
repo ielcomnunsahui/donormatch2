@@ -146,7 +146,7 @@ type BloodRequest = {
 type DonorRegistration = {
   id: string; full_name: string; phone: string; blood_type: string; city: string;
   availability: string; last_donation_date: string | null; created_at: string;
-  email: string | null; gender: string | null;
+  email: string | null; gender: string | null; donor_code: string | null;
 };
 type PartnerInquiry = {
   id: string; organization: string; contact_person: string; email: string; phone: string;
