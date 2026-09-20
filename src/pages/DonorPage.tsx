@@ -103,12 +103,25 @@ export default function DonorPage() {
       longitude: point?.lng ?? null,
       last_donation_date: parsed.data.last_donation_date || null,
     };
-    const { error } = await supabase.from("donor_registrations").insert(payload);
+    const { data: code, error } = await supabase.rpc("register_donor", {
+      p_full_name: payload.full_name,
+      p_phone: payload.phone,
+      p_email: payload.email,
+      p_gender: payload.gender,
+      p_address: payload.address,
+      p_blood_type: payload.blood_type,
+      p_availability: payload.availability,
+      p_city: payload.city,
+      p_latitude: payload.latitude,
+      p_longitude: payload.longitude,
+      p_last_donation_date: payload.last_donation_date,
+    });
     setSubmitting(false);
     if (error) {
       toast.error(error.message);
       return;
     }
+    setDonorCode(code as string | null);
     setDone(true);
   }
 
