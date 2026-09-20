@@ -52,7 +52,7 @@ function money(n: number) {
   return `NGN ${n.toLocaleString('en-NG')}`;
 }
 
-function proposalEmail(name: string, contact: string, trialEnds: string, code: string) {
+function proposalEmail(name: string, contact: string, trialEnds: string, code: string, institutionId = '') {
   const subject = `DonorMatch.ng partnership proposal for ${name}`;
   const body = `Dear ${contact},
 
@@ -68,6 +68,8 @@ Next steps
   1. Our partnerships team will contact you within 2 business days to schedule an interview/meeting.
   2. After the meeting your institution begins a ${TRIAL_DAYS}-day free trial (ends ${trialEnds}).
   3. To continue after the trial, the subscription is ${money(MONTHLY_FEE_NGN)} per month.
+
+Your DonorMatch ID is ${institutionId}. Quote it in every request and conversation with our team.
 
 Your institution access code is ${code}. Use it with this email address on the Institutions page to track your onboarding status, trial countdown and billing.
 
