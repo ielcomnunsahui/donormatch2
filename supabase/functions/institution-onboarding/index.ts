@@ -191,6 +191,7 @@ Deno.serve(async (req) => {
         d.contact_person,
         trialEnds.toDateString(),
         account.access_code,
+        account.institution_code,
       );
       const sent = await trySend(d.email, subject, text);
       await supabase.from('email_log').insert({
