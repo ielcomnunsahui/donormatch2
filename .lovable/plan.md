@@ -1,55 +1,57 @@
-# Connect emergency blood requests to the n8n workflow
+# Connect emergency blood requests to the n8n "Emergency Intake" workflow
 
-When a blood request is fully paid for (or covered by an institution subscription), DonorMatch will automatically send the emergency request to your n8n workflow, and store whatever n8n sends back so you can see it in the admin dashboard.
+Looking at your workflow screenshot, the flow is: **Emergency Blood Request Webhook (GET)** → Get Hospital Details → Edit Fields → Create a row (emergency_requests) → Retrieve Compatible Donors → Calculate Donor Proximity → AI Donor Ranking → Parse AI JSON → Retrieve donors → email donors (Gmail) → Respond to Webhook.
+
+So n8n already owns the donor list, hospital lookup, matching, ranking and donor emails. DonorMatch's job is simply to **call the webhook with the emergency details and store the ranked-donor reply**.
+
+## Two things to sort out first
+
+**1. The webhook is a GET node.** That means details travel as query parameters in the URL, not as a JSON body. The plan below sends them as query parameters. If you'd rather it be a POST with a JSON body, switch the webhook node's method to POST and tell me — one-line change on our side.
+
+**2. Hospital ID.** "Get Hospital Details" looks the hospital up by `hospital-id` in your n8n hospital table. DonorMatch doesn't know those IDs today, so the lookup would fail. Plan: add a **n8n hospital ID** field to our hospitals list, and let admins fill it in (plus a field on the request form for institutions). When a request has no matching n8n hospital ID, we send the hospital name and coordinates instead so your workflow can still fall back gracefully.
 
 ## What changes for users
 
-**Donor sign-up** gains the extra details your n8n donor table expects:
-- Email address (required) and gender
-- Precise location: donors can tap "Use my location" to attach their coordinates, otherwise we geocode their state + local government automatically in the background
+**Donor sign-up** gains the fields your n8n donor table expects, so our donors can eventually be synced across: email address (required), gender, and precise location — donors can tap "Use my location", otherwise we resolve coordinates from their state + local government.
 
-**Hospital / individual request** — no visible change other than a confirmation that responders have been alerted once payment goes through.
+**Requests** — after payment (or straight away for subscribed institutions), the emergency goes to n8n automatically. The success screen tells the requester that responders are being alerted, and shows how many donors n8n matched.
 
-**Admin dashboard** — each blood request row shows whether the emergency alert was sent, when, and the reply from n8n (for example how many donors were contacted). Failed sends are visible with the error and can be retried with a button.
+**Admin dashboard** — each blood request shows whether the alert was sent, when, the ranked donors n8n returned, and any error, with a "Resend alert" button.
 
 ## Trigger
 
-The workflow fires once, right after a payment is confirmed:
-- Individual requests: when Flutterwave verification marks the payment successful (both the browser-return path and the webhook path).
-- Hospital / institution requests: immediately on submit, since the subscription already covers it.
-
-It will not fire twice for the same request.
+Fires once per request, never twice:
+- Individual requests: when Flutterwave verification marks the payment successful (both browser-return and webhook paths).
+- Hospital / institution requests: immediately on submit, since the subscription covers it.
 
 ## URL
 
-We'll use your test URL for now:
-`https://donormatch.app.n8n.cloud/webhook-test/emergency-blood-request`
+Test URL for now: `https://donormatch.app.n8n.cloud/webhook-test/emergency-blood-request`
 
-It will be stored as a secret (`N8N_EMERGENCY_WEBHOOK_URL`) so you can swap in the production URL later without a code change. Note: n8n test URLs only receive data while the workflow editor is open and listening.
+Stored as a secret (`N8N_EMERGENCY_WEBHOOK_URL`) so you can swap in the production URL (`/webhook/...`) without a code change. The test URL only receives data while the n8n editor is open and listening, so the first live test has to happen with the editor open.
 
 ## Technical details
 
 **Database migration**
-- `donor_registrations`: add `email`, `gender`, `latitude numeric`, `longitude numeric`, `address`, plus stats columns matching your n8n donor table (`response_rate`, `successful_donations`, `ignored_requests`, `average_response_time`) defaulting to 0.
-- `blood_requests`: add `latitude numeric`, `longitude numeric`, `n8n_status text`, `n8n_sent_at timestamptz`, `n8n_response jsonb`, `n8n_error text`.
-- Keep existing anon INSERT policies working (extend the WITH CHECK only where needed; new n8n columns are admin-writable only).
-- Grants unchanged; admins can read the new columns.
+- `donor_registrations`: add `email`, `gender`, `latitude numeric`, `longitude numeric`, `address`; keep existing anon INSERT policy (consent check) intact.
+- `blood_requests`: add `latitude numeric`, `longitude numeric`, `n8n_hospital_id text`, `n8n_status text`, `n8n_sent_at timestamptz`, `n8n_response jsonb`, `n8n_error text`, `n8n_matched_count int`. The anon INSERT check stays as-is; the n8n_* columns are only written by the service role.
+- `hospitals`: add `n8n_hospital_id text` so admins can map our facilities to your n8n hospital table.
 
 **New edge function `n8n-emergency`**
-- Action `dispatch`: takes a `request_id`, loads the blood request with the service role, refuses unless `payment_status` is `paid` or `subscription` and `n8n_status` is not already `sent`, then POSTs to the webhook.
-- Payload keys use the field names from your tables: `request-id`, `hospital-id`, `blood-group`, `request_status`, `location`, `latitude`, `longitude`, plus `units`, `urgency`, `contact_person`, `phone`, `hospital_name`, `state`, `lga`.
-- Stores response body/status in `n8n_response`, sets `n8n_status` to `sent` or `failed` with `n8n_error`. Timeout 15s; failure never blocks the payment.
-- Action `retry`: admin-only (verify JWT in code + `private.has_role`), re-runs dispatch for one request.
+- `dispatch`: loads the request with the service role, refuses unless `payment_status` is `paid`/`subscription` and `n8n_status` is not already `sent`, then calls the webhook.
+- Query parameters match your table field names exactly: `request-id`, `hospital-id`, `blood-group`, `request_status`, `location`, `latitude`, `longitude`, plus `units`, `urgency`, `contact_person`, `phone`, `hospital_name`, `state`, `lga`.
+- Reads the "Respond to Webhook" reply, stores it in `n8n_response`, counts the returned donors into `n8n_matched_count`, sets `n8n_status` to `sent` or `failed` with `n8n_error`. 25-second timeout (the AI ranking step takes time); a failure never blocks or reverses the payment.
+- `retry`: admin-only (JWT verified in code + `private.has_role`), re-runs dispatch for one request.
 
 **Wiring**
-- `flutterwave-payment`: after a payment is marked `succeeded` and the blood request flips to `matching`, fire the dispatch (both verify and webhook paths).
-- `blood-request`: for `requester_type = 'hospital'`, fire dispatch right after insert.
-- `HospitalPage`: shows alert state in the success screen.
-- `AdminPage`: new columns + "Resend alert" action on the blood requests tab.
-- `DonorPage`: new email/gender fields and geolocation capture; coordinates resolved from state+LGA when the browser location is declined.
+- `flutterwave-payment`: dispatch after the payment is marked `succeeded` and the request flips to `matching` (verify and webhook paths).
+- `blood-request`: dispatch right after insert for `requester_type = 'hospital'`.
+- `HospitalPage`: success screen reports alert status and matched donor count.
+- `AdminPage`: new alert columns and a "Resend alert" action on the blood requests tab.
+- `DonorPage`: email/gender fields plus location capture.
 
 **Secret to add:** `N8N_EMERGENCY_WEBHOOK_URL`
 
 ## Out of scope
 
-Pushing donor records into n8n's own donor table, and any n8n-side workflow building — this plan only sends emergency requests out and records the reply.
+Pushing our donor records into n8n's donor table, and any changes inside n8n itself — this plan only sends emergencies out and records the ranked reply.
