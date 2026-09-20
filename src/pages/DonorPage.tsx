@@ -159,6 +159,19 @@ export default function DonorPage() {
             <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
               <Field label="Full name" id="full_name"><Input id="full_name" name="full_name" required maxLength={80} /></Field>
               <Field label="Phone number" id="phone"><Input id="phone" name="phone" type="tel" required maxLength={20} /></Field>
+              <Field label="Email address" id="email">
+                <Input id="email" name="email" type="email" required maxLength={160} />
+              </Field>
+              <Field label="Gender" id="gender">
+                <Select name="gender" required>
+                  <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="female">Female</SelectItem>
+                    <SelectItem value="male">Male</SelectItem>
+                    <SelectItem value="other">Prefer not to say</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
               <Field label="Blood type" id="blood_type">
                 <Select name="blood_type" required>
                   <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
