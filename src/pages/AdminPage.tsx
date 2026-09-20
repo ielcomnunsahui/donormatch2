@@ -327,7 +327,9 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                       <Badge>{d.availability}</Badge>
                     </div>
                     <div className="text-sm text-muted-foreground mt-2">
-                      {d.phone} · {d.city}
+                      {d.phone}
+                      {d.email && ` · ${d.email}`} · {d.city}
+                      {d.gender && ` · ${d.gender}`}
                       {d.last_donation_date && ` · Last donated ${d.last_donation_date}`}
                     </div>
                     <div className="text-xs text-muted-foreground mt-1">{new Date(d.created_at).toLocaleString()}</div>
