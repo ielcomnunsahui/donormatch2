@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ShieldCheck, LogOut, Droplet, HandHeart, Building2, RefreshCw } from "lucide-react";
+import { ShieldCheck, LogOut, Droplet, HandHeart, Building2, RefreshCw, Send } from "lucide-react";
+import { callFunction } from "@/lib/api";
 import { PageShell } from "@/components/site/SiteHeader";
 import { NewsAdmin } from "@/components/site/NewsAdmin";
 import { Toaster } from "@/components/ui/sonner";
