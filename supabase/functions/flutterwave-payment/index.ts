@@ -77,7 +77,13 @@ async function paymentResult(reference: string, alert?: { status: string; matche
     let donorQuery = supabase.from('donor_registrations').select('id', { count: 'exact', head: true }).in('blood_type', compatible);
     if (request?.state) donorQuery = donorQuery.ilike('city', `%${String(request.state)}%`);
     const { count } = await donorQuery;
-    return { ok: true, matched_donors: count ?? 0, compatible_types: compatible };
+    return {
+      ok: true,
+      matched_donors: alert?.matched_donors ?? count ?? 0,
+      compatible_types: compatible,
+      alert_status: alert?.status ?? null,
+      alert_error: alert?.error ?? null,
+    };
   }
 
   const { data: account } = await supabase
