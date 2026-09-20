@@ -169,6 +169,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [resending, setResending] = useState<string | null>(null);
 
   async function load() {
     setLoading(true);
