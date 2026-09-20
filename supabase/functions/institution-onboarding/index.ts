@@ -52,7 +52,7 @@ function money(n: number) {
   return `NGN ${n.toLocaleString('en-NG')}`;
 }
 
-function proposalEmail(name: string, contact: string, trialEnds: string, code: string) {
+function proposalEmail(name: string, contact: string, trialEnds: string, code: string, institutionId = '') {
   const subject = `DonorMatch.ng partnership proposal for ${name}`;
   const body = `Dear ${contact},
 
@@ -68,6 +68,8 @@ Next steps
   1. Our partnerships team will contact you within 2 business days to schedule an interview/meeting.
   2. After the meeting your institution begins a ${TRIAL_DAYS}-day free trial (ends ${trialEnds}).
   3. To continue after the trial, the subscription is ${money(MONTHLY_FEE_NGN)} per month.
+
+Your DonorMatch ID is ${institutionId}. Quote it in every request and conversation with our team.
 
 Your institution access code is ${code}. Use it with this email address on the Institutions page to track your onboarding status, trial countdown and billing.
 
@@ -120,6 +122,7 @@ function publicAccount(a: Record<string, unknown>) {
     next_billing_at: a.next_billing_at,
     monthly_fee_ngn: a.monthly_fee_ngn,
     access_code: a.access_code,
+    institution_code: a.institution_code,
   };
 }
 
@@ -172,18 +175,23 @@ Deno.serve(async (req) => {
         .single();
       if (error) return json({ error: error.message }, 400);
 
-      await supabase.from('hospitals').insert({
-        name: d.institution_name,
-        state: d.state,
-        lga: d.lga,
-        is_registered: true,
-      });
+      const { data: hospitalRow } = await supabase
+        .from('hospitals')
+        .insert({
+          name: d.institution_name,
+          state: d.state,
+          lga: d.lga,
+          is_registered: true,
+        })
+        .select('hospital_code')
+        .single();
 
       const { subject, body: text } = proposalEmail(
         d.institution_name,
         d.contact_person,
         trialEnds.toDateString(),
         account.access_code,
+        account.institution_code,
       );
       const sent = await trySend(d.email, subject, text);
       await supabase.from('email_log').insert({
@@ -196,7 +204,11 @@ Deno.serve(async (req) => {
         error: sent.error,
       });
 
-      return json({ account: publicAccount(account), email_status: sent.status });
+      return json({
+        account: publicAccount(account),
+        hospital_code: hospitalRow?.hospital_code ?? null,
+        email_status: sent.status,
+      });
     }
 
     if (body.action === 'status' || body.action === 'start-subscription-payment') {

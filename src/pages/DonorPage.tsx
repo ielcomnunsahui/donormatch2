@@ -37,6 +37,7 @@ export default function DonorPage() {
   const [lga, setLga] = useState("");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
+  const [donorCode, setDonorCode] = useState<string | null>(null);
 
   function useMyLocation() {
     if (!navigator.geolocation) {
@@ -103,12 +104,25 @@ export default function DonorPage() {
       longitude: point?.lng ?? null,
       last_donation_date: parsed.data.last_donation_date || null,
     };
-    const { error } = await supabase.from("donor_registrations").insert(payload);
+    const { data: code, error } = await supabase.rpc("register_donor", {
+      p_full_name: payload.full_name,
+      p_phone: payload.phone,
+      p_email: payload.email,
+      p_gender: payload.gender,
+      p_address: payload.address,
+      p_blood_type: payload.blood_type,
+      p_availability: payload.availability,
+      p_city: payload.city,
+      p_latitude: payload.latitude,
+      p_longitude: payload.longitude,
+      p_last_donation_date: payload.last_donation_date,
+    } as never);
     setSubmitting(false);
     if (error) {
       toast.error(error.message);
       return;
     }
+    setDonorCode(code as string | null);
     setDone(true);
   }
 
@@ -146,12 +160,28 @@ export default function DonorPage() {
 
       <section className="container mx-auto px-4 py-16" id="form">
         {done ? (
-          <SuccessState
-            title="Welcome to the network!"
-            message="You're now part of the DonorMatch.ng community. We'll reach out when there's a matched request nearby."
-            onReset={() => setDone(false)}
-            resetLabel="Register someone else"
-          />
+          <div className="mx-auto max-w-2xl">
+            <SuccessState
+              title="Welcome to the network!"
+              message="You're now part of the DonorMatch.ng community. We'll reach out when there's a matched request nearby."
+              onReset={() => {
+                setDone(false);
+                setDonorCode(null);
+              }}
+              resetLabel="Register someone else"
+            />
+            {donorCode && (
+              <Card className="mt-6 border-border/60 shadow-soft">
+                <CardContent className="p-6 text-center">
+                  <p className="text-sm text-muted-foreground">Your DonorMatch ID</p>
+                  <p className="mt-2 text-3xl font-bold tracking-widest text-primary">{donorCode}</p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Keep this ID — quote it whenever you contact us or arrive at a donation centre.
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
         ) : (
           <div className="mx-auto max-w-2xl rounded-2xl border border-border bg-card p-8 shadow-soft">
             <h2 className="text-2xl font-bold">Donor registration</h2>
