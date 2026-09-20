@@ -109,6 +109,7 @@ export type Database = {
           city: string
           consent: boolean
           created_at: string
+          donor_code: string
           email: string | null
           full_name: string
           gender: string | null
@@ -126,6 +127,7 @@ export type Database = {
           city: string
           consent?: boolean
           created_at?: string
+          donor_code?: string
           email?: string | null
           full_name: string
           gender?: string | null
@@ -143,6 +145,7 @@ export type Database = {
           city?: string
           consent?: boolean
           created_at?: string
+          donor_code?: string
           email?: string | null
           full_name?: string
           gender?: string | null
@@ -205,6 +208,7 @@ export type Database = {
       hospitals: {
         Row: {
           created_at: string
+          hospital_code: string
           id: string
           is_registered: boolean
           lga: string | null
@@ -215,6 +219,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          hospital_code?: string
           id?: string
           is_registered?: boolean
           lga?: string | null
@@ -225,6 +230,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          hospital_code?: string
           id?: string
           is_registered?: boolean
           lga?: string | null
@@ -244,6 +250,7 @@ export type Database = {
           created_at: string
           email: string
           id: string
+          institution_code: string
           institution_name: string
           institution_type: string
           interview_at: string | null
@@ -267,6 +274,7 @@ export type Database = {
           created_at?: string
           email: string
           id?: string
+          institution_code?: string
           institution_name: string
           institution_type: string
           interview_at?: string | null
@@ -290,6 +298,7 @@ export type Database = {
           created_at?: string
           email?: string
           id?: string
+          institution_code?: string
           institution_name?: string
           institution_type?: string
           interview_at?: string | null
