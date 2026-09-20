@@ -249,16 +249,44 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                         {r.contact_person} · {r.phone} · {r.location}
                       </div>
                       <div className="text-xs text-muted-foreground mt-1">{new Date(r.created_at).toLocaleString()}</div>
+                      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                        <Badge
+                          variant={r.n8n_status === "sent" ? "default" : r.n8n_status === "failed" ? "destructive" : "outline"}
+                        >
+                          {r.n8n_status === "sent"
+                            ? "Donor alert sent"
+                            : r.n8n_status === "failed"
+                              ? "Donor alert failed"
+                              : "Donor alert not sent"}
+                        </Badge>
+                        {r.n8n_sent_at && (
+                          <span className="text-muted-foreground">{new Date(r.n8n_sent_at).toLocaleString()}</span>
+                        )}
+                        {typeof r.n8n_matched_count === "number" && (
+                          <span className="text-muted-foreground">{r.n8n_matched_count} donors contacted</span>
+                        )}
+                      </div>
+                      {r.n8n_error && <p className="mt-1 text-xs text-destructive">{r.n8n_error}</p>}
                     </div>
-                    <Select value={r.status} onValueChange={(v) => updateStatus(r.id, v)}>
-                      <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="pending">Pending</SelectItem>
-                        <SelectItem value="matched">Matched</SelectItem>
-                        <SelectItem value="fulfilled">Fulfilled</SelectItem>
-                        <SelectItem value="cancelled">Cancelled</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <div className="grid gap-2 justify-items-stretch">
+                      <Select value={r.status} onValueChange={(v) => updateStatus(r.id, v)}>
+                        <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="pending">Pending</SelectItem>
+                          <SelectItem value="matched">Matched</SelectItem>
+                          <SelectItem value="fulfilled">Fulfilled</SelectItem>
+                          <SelectItem value="cancelled">Cancelled</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={resending === r.id}
+                        onClick={() => resendAlert(r.id)}
+                      >
+                        <Send className="h-4 w-4" /> {resending === r.id ? "Sending…" : "Resend alert"}
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               ))}
