@@ -139,10 +139,13 @@ function LoginCard() {
 type BloodRequest = {
   id: string; hospital_name: string; contact_person: string; phone: string; location: string;
   blood_type: string; units: number; urgency: string; status: string; created_at: string;
+  n8n_status: string | null; n8n_sent_at: string | null; n8n_matched_count: number | null;
+  n8n_error: string | null;
 };
 type DonorRegistration = {
   id: string; full_name: string; phone: string; blood_type: string; city: string;
   availability: string; last_donation_date: string | null; created_at: string;
+  email: string | null; gender: string | null;
 };
 type PartnerInquiry = {
   id: string; organization: string; contact_person: string; email: string; phone: string;
