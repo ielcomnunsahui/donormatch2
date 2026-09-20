@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { HandHeart, BellRing, Gift } from "lucide-react";
+import { HandHeart, BellRing, Gift, MapPin } from "lucide-react";
 import { PageShell } from "@/components/site/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
