@@ -528,7 +528,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      register_donor: {
+        Args: {
+          p_address: string
+          p_availability: string
+          p_blood_type: string
+          p_city: string
+          p_email: string
+          p_full_name: string
+          p_gender: string
+          p_last_donation_date: string
+          p_latitude: number
+          p_longitude: number
+          p_phone: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin" | "staff" | "user"
