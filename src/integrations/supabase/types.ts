@@ -14,6 +14,113 @@ export type Database = {
   }
   public: {
     Tables: {
+      ambassador_communities: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          kind: string
+          name: string
+          state: string | null
+          updated_at: string
+          whatsapp_url: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          kind?: string
+          name: string
+          state?: string | null
+          updated_at?: string
+          whatsapp_url?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+          state?: string | null
+          updated_at?: string
+          whatsapp_url?: string | null
+        }
+        Relationships: []
+      }
+      ambassadors: {
+        Row: {
+          ambassador_code: string
+          blood_group: string | null
+          community_id: string | null
+          consent: boolean
+          created_at: string
+          donated_before: boolean
+          email: string | null
+          full_name: string
+          id: string
+          last_donation_date: string | null
+          lga: string | null
+          notes: string | null
+          phone: string
+          preferred_donation_state: string | null
+          registering_under: string
+          school: string | null
+          state: string | null
+          updated_at: string
+          willing_to_donate: boolean
+        }
+        Insert: {
+          ambassador_code?: string
+          blood_group?: string | null
+          community_id?: string | null
+          consent?: boolean
+          created_at?: string
+          donated_before?: boolean
+          email?: string | null
+          full_name: string
+          id?: string
+          last_donation_date?: string | null
+          lga?: string | null
+          notes?: string | null
+          phone: string
+          preferred_donation_state?: string | null
+          registering_under?: string
+          school?: string | null
+          state?: string | null
+          updated_at?: string
+          willing_to_donate?: boolean
+        }
+        Update: {
+          ambassador_code?: string
+          blood_group?: string | null
+          community_id?: string | null
+          consent?: boolean
+          created_at?: string
+          donated_before?: boolean
+          email?: string | null
+          full_name?: string
+          id?: string
+          last_donation_date?: string | null
+          lga?: string | null
+          notes?: string | null
+          phone?: string
+          preferred_donation_state?: string | null
+          registering_under?: string
+          school?: string | null
+          state?: string | null
+          updated_at?: string
+          willing_to_donate?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ambassadors_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "ambassador_communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       blood_requests: {
         Row: {
           blood_type: string
@@ -255,10 +362,12 @@ export type Database = {
           institution_type: string
           interview_at: string | null
           lga: string
+          mobilisations_used: number
           monthly_fee_ngn: number
           next_billing_at: string | null
           notes: string | null
           phone: string
+          plan_code: string
           proposal_sent_at: string | null
           state: string
           status: string
@@ -279,10 +388,12 @@ export type Database = {
           institution_type: string
           interview_at?: string | null
           lga: string
+          mobilisations_used?: number
           monthly_fee_ngn?: number
           next_billing_at?: string | null
           notes?: string | null
           phone: string
+          plan_code?: string
           proposal_sent_at?: string | null
           state: string
           status?: string
@@ -303,10 +414,12 @@ export type Database = {
           institution_type?: string
           interview_at?: string | null
           lga?: string
+          mobilisations_used?: number
           monthly_fee_ngn?: number
           next_billing_at?: string | null
           notes?: string | null
           phone?: string
+          plan_code?: string
           proposal_sent_at?: string | null
           state?: string
           status?: string
@@ -502,6 +615,42 @@ export type Database = {
           },
         ]
       }
+      subscription_plans: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          id: string
+          label: string
+          mobilisations: number
+          monthly_fee_ngn: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          id?: string
+          label: string
+          mobilisations: number
+          monthly_fee_ngn: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          id?: string
+          label?: string
+          mobilisations?: number
+          monthly_fee_ngn?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -528,6 +677,64 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      donor_login: {
+        Args: { p_code: string; p_phone: string }
+        Returns: {
+          availability: string
+          blood_type: string
+          city: string
+          created_at: string
+          donor_code: string
+          email: string
+          full_name: string
+          last_donation_date: string
+          phone: string
+        }[]
+      }
+      donor_update_profile: {
+        Args: {
+          p_availability: string
+          p_city: string
+          p_code: string
+          p_last_donation_date: string
+          p_new_phone: string
+          p_phone: string
+        }
+        Returns: {
+          availability: string
+          blood_type: string
+          city: string
+          created_at: string
+          donor_code: string
+          email: string
+          full_name: string
+          last_donation_date: string
+          phone: string
+        }[]
+      }
+      register_ambassador: {
+        Args: {
+          p_blood_group: string
+          p_community_id: string
+          p_consent: boolean
+          p_donated_before: boolean
+          p_email: string
+          p_full_name: string
+          p_last_donation_date: string
+          p_lga: string
+          p_phone: string
+          p_preferred_donation_state: string
+          p_registering_under: string
+          p_school: string
+          p_state: string
+          p_willing_to_donate: boolean
+        }
+        Returns: {
+          ambassador_code: string
+          community_name: string
+          whatsapp_url: string
+        }[]
+      }
       register_donor: {
         Args: {
           p_address: string
@@ -543,6 +750,23 @@ export type Database = {
           p_phone: string
         }
         Returns: string
+      }
+      track_request: {
+        Args: { p_query: string }
+        Returns: {
+          alert_sent_at: string
+          alert_status: string
+          blood_type: string
+          created_at: string
+          donors_contacted: number
+          hospital_name: string
+          location: string
+          payment_status: string
+          reference: string
+          status: string
+          units: number
+          urgency: string
+        }[]
       }
     }
     Enums: {
