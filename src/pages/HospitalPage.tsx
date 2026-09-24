@@ -17,7 +17,7 @@ import { PaymentDialog, formatNaira } from "@/components/site/PaymentDialog";
 import { callFunction } from "@/lib/api";
 
 const bloodTypes = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
-const REQUEST_FEE = 5000;
+const REQUEST_FEE = 10000;
 
 const schema = z.object({
   requester_type: z.enum(["individual", "hospital"]),

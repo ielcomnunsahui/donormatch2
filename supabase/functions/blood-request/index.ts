@@ -3,7 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3.23.8';
 import { dispatchEmergency } from '../_shared/n8n.ts';
 
-const REQUEST_FEE_NGN = 5000;
+const REQUEST_FEE_NGN = 10000;
 
 const bloodTypes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
 
@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
         }
         const { data: account } = await supabase
           .from('institution_accounts')
-          .select('id, institution_name, status, trial_ends_at, next_billing_at')
+          .select('id, institution_name, status, trial_ends_at, next_billing_at, plan_code, mobilisations_used')
           .ilike('email', d.institution_email)
           .eq('access_code', d.access_code.toUpperCase())
           .maybeSingle();
@@ -88,6 +88,22 @@ Deno.serve(async (req) => {
         }
         if (!['trial', 'active'].includes(String(account.status))) {
           return json({ error: 'Your institution subscription is not active. Please renew to continue.' }, 402);
+        }
+
+        const { data: plan } = await supabase
+          .from('subscription_plans')
+          .select('label, mobilisations')
+          .eq('code', account.plan_code ?? 'essential')
+          .maybeSingle();
+        const allowance = Number(plan?.mobilisations ?? 15);
+        const used = Number(account.mobilisations_used ?? 0);
+        if (used >= allowance) {
+          return json(
+            {
+              error: `Your ${plan?.label ?? 'current'} plan includes ${allowance} donor mobilisations this month and they have all been used. Upgrade your plan to continue.`,
+            },
+            402,
+          );
         }
         const { data: request, error } = await supabase
           .from('blood_requests')
@@ -113,6 +129,10 @@ Deno.serve(async (req) => {
 
         const { compatible, matched } = await matchDonors(supabase, d.blood_type, d.state);
         const alert = await dispatchEmergency(supabase, String(request.id));
+        await supabase
+          .from('institution_accounts')
+          .update({ mobilisations_used: used + 1 })
+          .eq('id', account.id);
         return json({
           request_id: request.id,
           payment_required: false,
@@ -121,6 +141,7 @@ Deno.serve(async (req) => {
           compatible_types: compatible,
           alert_status: alert.status,
           alert_error: alert.error ?? null,
+          mobilisations_remaining: Math.max(0, allowance - (used + 1)),
         });
       }
 
