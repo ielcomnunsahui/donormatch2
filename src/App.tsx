@@ -2,6 +2,9 @@ import { Routes, Route } from "react-router-dom";
 import { DonorMatchLanding } from "@/components/donor-match/DonorMatchLanding";
 import HospitalPage from "@/pages/HospitalPage";
 import DonorPage from "@/pages/DonorPage";
+import DonorDashboardPage from "@/pages/DonorDashboardPage";
+import TrackPage from "@/pages/TrackPage";
+import AmbassadorPage from "@/pages/AmbassadorPage";
 import PartnerPage from "@/pages/PartnerPage";
 import InstitutionPage from "@/pages/InstitutionPage";
 import AdminPage from "@/pages/AdminPage";
@@ -34,6 +37,9 @@ export default function App() {
       <Route path="/" element={<DonorMatchLanding />} />
       <Route path="/hospital" element={<HospitalPage />} />
       <Route path="/donor" element={<DonorPage />} />
+      <Route path="/donor/dashboard" element={<DonorDashboardPage />} />
+      <Route path="/track" element={<TrackPage />} />
+      <Route path="/ambassador" element={<AmbassadorPage />} />
       <Route path="/partner" element={<PartnerPage />} />
       <Route path="/institution" element={<InstitutionPage />} />
       <Route path="/admin" element={<AdminPage />} />

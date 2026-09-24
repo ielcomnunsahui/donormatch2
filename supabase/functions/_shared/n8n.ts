@@ -22,12 +22,26 @@ function countDonors(payload: unknown): number | null {
  * "Emergency Intake" workflow and records the ranked-donor reply.
  * Never throws — a workflow failure must not affect the payment flow.
  */
+/** Admin-managed webhook address wins; the stored secret is the fallback. */
+export async function resolveWebhook(supabase: Client): Promise<{ url: string | null; enabled: boolean }> {
+  const { data } = await supabase
+    .from('integration_settings')
+    .select('webhook_url, enabled')
+    .eq('provider', 'n8n')
+    .maybeSingle();
+  const saved = (data?.webhook_url as string | null)?.trim() || null;
+  const enabled = data ? Boolean(data.enabled) : true;
+  return { url: saved ?? Deno.env.get('N8N_EMERGENCY_WEBHOOK_URL') ?? null, enabled };
+}
+
 export async function dispatchEmergency(
   supabase: Client,
   requestId: string,
   options: { force?: boolean } = {},
 ): Promise<{ ok: boolean; status: string; matched_donors: number | null; error?: string }> {
-  const webhookUrl = Deno.env.get('N8N_EMERGENCY_WEBHOOK_URL');
+  const setting = await resolveWebhook(supabase);
+  const webhookUrl = setting.enabled ? setting.url : null;
+
 
   const { data: request } = await supabase
     .from('blood_requests')
@@ -45,11 +59,14 @@ export async function dispatchEmergency(
     return { ok: true, status: 'sent', matched_donors: null };
   }
   if (!webhookUrl) {
+    const reason = setting.enabled
+      ? 'No emergency webhook address is configured'
+      : 'Donor alerts are switched off in admin settings';
     await supabase
       .from('blood_requests')
-      .update({ n8n_status: 'failed', n8n_error: 'N8N_EMERGENCY_WEBHOOK_URL is not configured' })
+      .update({ n8n_status: 'failed', n8n_error: reason })
       .eq('id', requestId);
-    return { ok: false, status: 'failed', matched_donors: null, error: 'N8N_EMERGENCY_WEBHOOK_URL is not configured' };
+    return { ok: false, status: 'failed', matched_donors: null, error: reason };
   }
 
   // Fall back to the mapped n8n hospital id stored against the facility, if any.
