@@ -19,7 +19,8 @@ export function SiteHeader() {
           <Link to="/hospital" className="hover:text-foreground">Request Blood</Link>
           <Link to="/institution" className="hover:text-foreground">For Institutions</Link>
           <Link to="/donor" className="hover:text-foreground">For Donors</Link>
-          <Link to="/partner" className="hover:text-foreground">Partner</Link>
+          <Link to="/ambassador" className="hover:text-foreground">Ambassadors</Link>
+          <Link to="/track" className="hover:text-foreground">Track Request</Link>
           <Link to="/reports" className="hover:text-foreground">Newsroom</Link>
           <Link to="/faq" className="hover:text-foreground">FAQ</Link>
           <Link to="/contact" className="hover:text-foreground">Contact</Link>
@@ -40,6 +41,10 @@ export function SiteFooter() {
     <footer className="border-t border-border bg-secondary/30 mt-auto">
       <div className="container mx-auto grid gap-4 px-4 py-8 text-center text-xs text-muted-foreground">
         <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+          <Link to="/ambassador" className="hover:text-foreground">Ambassadors</Link>
+          <Link to="/donor/dashboard" className="hover:text-foreground">Donor dashboard</Link>
+          <Link to="/track" className="hover:text-foreground">Track request</Link>
+          <Link to="/partner" className="hover:text-foreground">Partner</Link>
           <Link to="/reports" className="hover:text-foreground">Newsroom</Link>
           <Link to="/faq" className="hover:text-foreground">FAQ</Link>
           <Link to="/contact" className="hover:text-foreground">Contact</Link>
