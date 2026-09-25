@@ -4,6 +4,8 @@ import { ShieldCheck, LogOut, Droplet, HandHeart, Building2, RefreshCw, Send } f
 import { callFunction } from "@/lib/api";
 import { PageShell } from "@/components/site/SiteHeader";
 import { NewsAdmin } from "@/components/site/NewsAdmin";
+import { AmbassadorAdmin } from "@/components/site/AmbassadorAdmin";
+import { IntegrationSettings } from "@/components/site/IntegrationSettings";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -250,7 +252,9 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <TabsTrigger value="institutions">Institutions</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
           <TabsTrigger value="partners">Partners</TabsTrigger>
+          <TabsTrigger value="ambassadors">Ambassadors</TabsTrigger>
           <TabsTrigger value="newsroom">Newsroom</TabsTrigger>
+          <TabsTrigger value="settings">Settings</TabsTrigger>
         </TabsList>
 
         <TabsContent value="requests" className="mt-6">
@@ -417,8 +421,14 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
             </div>
           )}
         </TabsContent>
+        <TabsContent value="ambassadors" className="mt-6">
+          <AmbassadorAdmin />
+        </TabsContent>
         <TabsContent value="newsroom" className="mt-6">
           <NewsAdmin />
+        </TabsContent>
+        <TabsContent value="settings" className="mt-6">
+          <IntegrationSettings />
         </TabsContent>
       </Tabs>
     </section>
