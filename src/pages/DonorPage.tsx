@@ -178,6 +178,9 @@ export default function DonorPage() {
                   <p className="mt-2 text-sm text-muted-foreground">
                     Keep this ID — quote it whenever you contact us or arrive at a donation centre.
                   </p>
+                  <Button asChild variant="outline" className="mt-4">
+                    <a href="/donor/dashboard">Open my donor dashboard</a>
+                  </Button>
                 </CardContent>
               </Card>
             )}
