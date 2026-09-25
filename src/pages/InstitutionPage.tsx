@@ -116,7 +116,7 @@ export default function InstitutionPage() {
             <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">Hospitals, clinics & institutions</h1>
             <p className="mt-4 text-lg text-muted-foreground">
               Register your facility, receive our proposal documents by email, meet our team, then run a 30-day free
-              trial. After the trial, it's {formatNaira(MONTHLY_FEE)} per month to keep using DonorMatch.ng.
+              trial. After the trial, packages start at {formatNaira(ENTRY_FEE)} per month.
             </p>
           </div>
 
@@ -125,7 +125,7 @@ export default function InstitutionPage() {
               { icon: Building2, title: "1. Register", text: "Tell us about your facility and contact person." },
               { icon: Mail, title: "2. Proposal email", text: "We email your proposal documents immediately." },
               { icon: CalendarCheck, title: "3. Interview", text: "Our team contacts you for a meeting." },
-              { icon: Rocket, title: "4. Free month", text: `Then ${formatNaira(MONTHLY_FEE)}/month to continue.` },
+              { icon: Rocket, title: "4. Free month", text: `Then from ${formatNaira(ENTRY_FEE)}/month to continue.` },
             ].map((s) => (
               <Card key={s.title} className="border-border/60 shadow-soft">
                 <CardContent className="p-6">
