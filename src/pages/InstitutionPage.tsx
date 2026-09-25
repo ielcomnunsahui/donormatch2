@@ -15,8 +15,29 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatePicker, LgaPicker } from "@/components/site/LocationPickers";
 import { PaymentDialog, formatNaira } from "@/components/site/PaymentDialog";
 import { callFunction } from "@/lib/api";
+import { supabase } from "@/integrations/supabase/client";
 
-const MONTHLY_FEE = 50000;
+const ENTRY_FEE = 100000;
+
+export type Plan = {
+  code: string;
+  label: string;
+  mobilisations: number;
+  monthly_fee_ngn: number;
+};
+
+function usePlans() {
+  const [plans, setPlans] = useState<Plan[]>([]);
+  useEffect(() => {
+    supabase
+      .from("subscription_plans")
+      .select("code, label, mobilisations, monthly_fee_ngn")
+      .eq("active", true)
+      .order("sort_order")
+      .then(({ data }) => setPlans((data ?? []) as Plan[]));
+  }, []);
+  return plans;
+}
 
 type Account = {
   id: string;
@@ -35,6 +56,8 @@ type Account = {
   monthly_fee_ngn: number;
   access_code: string;
   institution_code: string | null;
+  plan_code?: string | null;
+  mobilisations_used?: number | null;
 };
 
 const registerSchema = z.object({
@@ -93,7 +116,7 @@ export default function InstitutionPage() {
             <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">Hospitals, clinics & institutions</h1>
             <p className="mt-4 text-lg text-muted-foreground">
               Register your facility, receive our proposal documents by email, meet our team, then run a 30-day free
-              trial. After the trial, it's {formatNaira(MONTHLY_FEE)} per month to keep using DonorMatch.ng.
+              trial. After the trial, packages start at {formatNaira(ENTRY_FEE)} per month.
             </p>
           </div>
 
@@ -102,7 +125,7 @@ export default function InstitutionPage() {
               { icon: Building2, title: "1. Register", text: "Tell us about your facility and contact person." },
               { icon: Mail, title: "2. Proposal email", text: "We email your proposal documents immediately." },
               { icon: CalendarCheck, title: "3. Interview", text: "Our team contacts you for a meeting." },
-              { icon: Rocket, title: "4. Free month", text: `Then ${formatNaira(MONTHLY_FEE)}/month to continue.` },
+              { icon: Rocket, title: "4. Free month", text: `Then from ${formatNaira(ENTRY_FEE)}/month to continue.` },
             ].map((s) => (
               <Card key={s.title} className="border-border/60 shadow-soft">
                 <CardContent className="p-6">
@@ -114,6 +137,17 @@ export default function InstitutionPage() {
             ))}
           </div>
         </div>
+      </section>
+
+      <section className="container mx-auto px-4 pt-16" id="packages">
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Hospital packages</h2>
+          <p className="mt-2 text-muted-foreground">
+            Every package includes unlimited dashboard access. Donor mobilisations are the emergency alerts we run for
+            you each month.
+          </p>
+        </div>
+        <PlanGrid />
       </section>
 
       <section className="container mx-auto px-4 py-16" id="form">
@@ -146,9 +180,40 @@ export default function InstitutionPage() {
   );
 }
 
+function PlanGrid({ selected, onSelect }: { selected?: string; onSelect?: (code: string) => void } = {}) {
+  const plans = usePlans();
+  if (!plans.length) return null;
+  return (
+    <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {plans.map((p) => {
+        const active = selected === p.code;
+        return (
+          <Card
+            key={p.code}
+            role={onSelect ? "button" : undefined}
+            onClick={onSelect ? () => onSelect(p.code) : undefined}
+            className={`border-border/60 shadow-soft transition-colors ${
+              onSelect ? "cursor-pointer hover:border-primary/60" : ""
+            } ${active ? "border-primary ring-1 ring-primary" : ""}`}
+          >
+            <CardContent className="p-6">
+              <div className="font-semibold">{p.label}</div>
+              <div className="mt-2 text-2xl font-bold">{formatNaira(p.monthly_fee_ngn)}</div>
+              <div className="text-xs text-muted-foreground">per month</div>
+              <div className="mt-3 text-sm">{p.mobilisations} donor mobilisations</div>
+              {active && <Badge className="mt-3">Selected</Badge>}
+            </CardContent>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
+
 function RegisterForm({ onDone }: { onDone: (account: Account, emailStatus: string) => void }) {
   const [state, setState] = useState("");
   const [lga, setLga] = useState("");
+  const [planCode, setPlanCode] = useState("essential");
   const [busy, setBusy] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -164,6 +229,7 @@ function RegisterForm({ onDone }: { onDone: (account: Account, emailStatus: stri
       const res = await callFunction<{ account: Account; email_status: string }>("institution-onboarding", {
         action: "register",
         ...parsed.data,
+        plan_code: planCode,
         bed_count: parsed.data.bed_count ? Number(parsed.data.bed_count) : null,
       });
       onDone(res.account, res.email_status);
@@ -219,6 +285,10 @@ function RegisterForm({ onDone }: { onDone: (account: Account, emailStatus: stri
           <Field label="Anything we should know? (optional)" id="notes">
             <Textarea id="notes" name="notes" rows={4} maxLength={1000} />
           </Field>
+        </div>
+        <div className="sm:col-span-2">
+          <Label>Choose your package (you can change it later)</Label>
+          <PlanGrid selected={planCode} onSelect={setPlanCode} />
         </div>
         <div className="sm:col-span-2 pt-2">
           <Button type="submit" variant="hero" size="lg" disabled={busy} className="w-full sm:w-auto">
@@ -286,6 +356,10 @@ function AccountPanel({
   const [payOpen, setPayOpen] = useState(false);
   const trialDays = daysLeft(account.trial_ends_at);
   const inTrial = account.status === "trial" && trialDays > 0;
+  const plans = usePlans();
+  const plan = plans.find((p) => p.code === (account.plan_code ?? "essential"));
+  const used = account.mobilisations_used ?? 0;
+  const remaining = plan ? Math.max(0, plan.mobilisations - used) : null;
 
   async function pay(email: string) {
     try {
@@ -327,7 +401,20 @@ function AccountPanel({
           <Info label="Proposal email" value={emailStatus === "sent" ? "Sent to your inbox" : emailStatus === "queued" ? "Queued for delivery" : fmt(account.proposal_sent_at)} />
           <Info label="Free trial ends" value={fmt(account.trial_ends_at)} />
           <Info label="Next billing" value={`${fmt(account.next_billing_at)} · ${formatNaira(account.monthly_fee_ngn)}`} />
+          <Info label="Package" value={plan?.label ?? "DonorMatch Essential"} />
+          <Info
+            label="Donor mobilisations"
+            value={plan ? `${used} used of ${plan.mobilisations} this month` : `${used} used`}
+          />
         </div>
+
+        {remaining === 0 && (
+          <div className="mt-6 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
+            You've used every donor mobilisation in this package for the month. Contact our team to upgrade and keep
+            alerting donors.
+          </div>
+        )}
+
 
         {inTrial && (
           <div className="mt-6 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">

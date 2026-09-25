@@ -2,7 +2,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3.23.8';
 
-const MONTHLY_FEE_NGN = 50000;
+const MONTHLY_FEE_NGN = 100000;
 const TRIAL_DAYS = 30;
 
 const RegisterSchema = z.object({
@@ -17,6 +17,7 @@ const RegisterSchema = z.object({
   address: z.string().trim().max(240).optional().nullable(),
   bed_count: z.coerce.number().int().min(0).max(10000).optional().nullable(),
   notes: z.string().trim().max(1000).optional().nullable(),
+  plan_code: z.enum(['essential', 'plus', 'priority', 'institutional']).optional(),
 });
 
 const StatusSchema = z.object({
@@ -116,6 +117,8 @@ function publicAccount(a: Record<string, unknown>) {
     lga: a.lga,
     status: a.status,
     proposal_sent_at: a.proposal_sent_at,
+    plan_code: a.plan_code,
+    mobilisations_used: a.mobilisations_used,
     interview_at: a.interview_at,
     trial_started_at: a.trial_started_at,
     trial_ends_at: a.trial_ends_at,
@@ -151,6 +154,15 @@ Deno.serve(async (req) => {
       const now = new Date();
       const trialEnds = addDays(now, TRIAL_DAYS);
 
+      const planCode = d.plan_code ?? 'essential';
+      const { data: plan } = await supabase
+        .from('subscription_plans')
+        .select('monthly_fee_ngn')
+        .eq('code', planCode)
+        .maybeSingle();
+      const monthlyFee = Number(plan?.monthly_fee_ngn ?? MONTHLY_FEE_NGN);
+
+
       const { data: account, error } = await supabase
         .from('institution_accounts')
         .insert({
@@ -169,7 +181,8 @@ Deno.serve(async (req) => {
           trial_started_at: now.toISOString(),
           trial_ends_at: trialEnds.toISOString(),
           next_billing_at: trialEnds.toISOString(),
-          monthly_fee_ngn: MONTHLY_FEE_NGN,
+          monthly_fee_ngn: monthlyFee,
+          plan_code: planCode,
         })
         .select('*')
         .single();
