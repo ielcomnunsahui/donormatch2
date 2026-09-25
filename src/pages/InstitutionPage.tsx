@@ -286,6 +286,10 @@ function RegisterForm({ onDone }: { onDone: (account: Account, emailStatus: stri
             <Textarea id="notes" name="notes" rows={4} maxLength={1000} />
           </Field>
         </div>
+        <div className="sm:col-span-2">
+          <Label>Choose your package (you can change it later)</Label>
+          <PlanGrid selected={planCode} onSelect={setPlanCode} />
+        </div>
         <div className="sm:col-span-2 pt-2">
           <Button type="submit" variant="hero" size="lg" disabled={busy} className="w-full sm:w-auto">
             {busy ? "Registering…" : "Register & receive proposal"}
