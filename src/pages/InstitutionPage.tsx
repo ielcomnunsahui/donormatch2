@@ -15,8 +15,29 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatePicker, LgaPicker } from "@/components/site/LocationPickers";
 import { PaymentDialog, formatNaira } from "@/components/site/PaymentDialog";
 import { callFunction } from "@/lib/api";
+import { supabase } from "@/integrations/supabase/client";
 
-const MONTHLY_FEE = 50000;
+const ENTRY_FEE = 100000;
+
+export type Plan = {
+  code: string;
+  label: string;
+  mobilisations: number;
+  monthly_fee_ngn: number;
+};
+
+function usePlans() {
+  const [plans, setPlans] = useState<Plan[]>([]);
+  useEffect(() => {
+    supabase
+      .from("subscription_plans")
+      .select("code, label, mobilisations, monthly_fee_ngn")
+      .eq("active", true)
+      .order("sort_order")
+      .then(({ data }) => setPlans((data ?? []) as Plan[]));
+  }, []);
+  return plans;
+}
 
 type Account = {
   id: string;
@@ -35,6 +56,8 @@ type Account = {
   monthly_fee_ngn: number;
   access_code: string;
   institution_code: string | null;
+  plan_code?: string | null;
+  mobilisations_used?: number | null;
 };
 
 const registerSchema = z.object({
