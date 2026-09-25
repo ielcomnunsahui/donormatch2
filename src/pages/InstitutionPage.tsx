@@ -356,6 +356,10 @@ function AccountPanel({
   const [payOpen, setPayOpen] = useState(false);
   const trialDays = daysLeft(account.trial_ends_at);
   const inTrial = account.status === "trial" && trialDays > 0;
+  const plans = usePlans();
+  const plan = plans.find((p) => p.code === (account.plan_code ?? "essential"));
+  const used = account.mobilisations_used ?? 0;
+  const remaining = plan ? Math.max(0, plan.mobilisations - used) : null;
 
   async function pay(email: string) {
     try {
@@ -397,7 +401,20 @@ function AccountPanel({
           <Info label="Proposal email" value={emailStatus === "sent" ? "Sent to your inbox" : emailStatus === "queued" ? "Queued for delivery" : fmt(account.proposal_sent_at)} />
           <Info label="Free trial ends" value={fmt(account.trial_ends_at)} />
           <Info label="Next billing" value={`${fmt(account.next_billing_at)} · ${formatNaira(account.monthly_fee_ngn)}`} />
+          <Info label="Package" value={plan?.label ?? "DonorMatch Essential"} />
+          <Info
+            label="Donor mobilisations"
+            value={plan ? `${used} used of ${plan.mobilisations} this month` : `${used} used`}
+          />
         </div>
+
+        {remaining === 0 && (
+          <div className="mt-6 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
+            You've used every donor mobilisation in this package for the month. Contact our team to upgrade and keep
+            alerting donors.
+          </div>
+        )}
+
 
         {inTrial && (
           <div className="mt-6 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
