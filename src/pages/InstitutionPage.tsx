@@ -139,6 +139,17 @@ export default function InstitutionPage() {
         </div>
       </section>
 
+      <section className="container mx-auto px-4 pt-16" id="packages">
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Hospital packages</h2>
+          <p className="mt-2 text-muted-foreground">
+            Every package includes unlimited dashboard access. Donor mobilisations are the emergency alerts we run for
+            you each month.
+          </p>
+        </div>
+        <PlanGrid />
+      </section>
+
       <section className="container mx-auto px-4 py-16" id="form">
         <div className="mx-auto max-w-2xl">
           {account ? (
@@ -169,9 +180,40 @@ export default function InstitutionPage() {
   );
 }
 
+function PlanGrid({ selected, onSelect }: { selected?: string; onSelect?: (code: string) => void } = {}) {
+  const plans = usePlans();
+  if (!plans.length) return null;
+  return (
+    <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {plans.map((p) => {
+        const active = selected === p.code;
+        return (
+          <Card
+            key={p.code}
+            role={onSelect ? "button" : undefined}
+            onClick={onSelect ? () => onSelect(p.code) : undefined}
+            className={`border-border/60 shadow-soft transition-colors ${
+              onSelect ? "cursor-pointer hover:border-primary/60" : ""
+            } ${active ? "border-primary ring-1 ring-primary" : ""}`}
+          >
+            <CardContent className="p-6">
+              <div className="font-semibold">{p.label}</div>
+              <div className="mt-2 text-2xl font-bold">{formatNaira(p.monthly_fee_ngn)}</div>
+              <div className="text-xs text-muted-foreground">per month</div>
+              <div className="mt-3 text-sm">{p.mobilisations} donor mobilisations</div>
+              {active && <Badge className="mt-3">Selected</Badge>}
+            </CardContent>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
+
 function RegisterForm({ onDone }: { onDone: (account: Account, emailStatus: string) => void }) {
   const [state, setState] = useState("");
   const [lga, setLga] = useState("");
+  const [planCode, setPlanCode] = useState("essential");
   const [busy, setBusy] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -187,6 +229,7 @@ function RegisterForm({ onDone }: { onDone: (account: Account, emailStatus: stri
       const res = await callFunction<{ account: Account; email_status: string }>("institution-onboarding", {
         action: "register",
         ...parsed.data,
+        plan_code: planCode,
         bed_count: parsed.data.bed_count ? Number(parsed.data.bed_count) : null,
       });
       onDone(res.account, res.email_status);
