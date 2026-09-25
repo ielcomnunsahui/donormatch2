@@ -154,6 +154,15 @@ Deno.serve(async (req) => {
       const now = new Date();
       const trialEnds = addDays(now, TRIAL_DAYS);
 
+      const planCode = d.plan_code ?? 'essential';
+      const { data: plan } = await supabase
+        .from('subscription_plans')
+        .select('monthly_fee_ngn')
+        .eq('code', planCode)
+        .maybeSingle();
+      const monthlyFee = Number(plan?.monthly_fee_ngn ?? MONTHLY_FEE_NGN);
+
+
       const { data: account, error } = await supabase
         .from('institution_accounts')
         .insert({
@@ -172,7 +181,8 @@ Deno.serve(async (req) => {
           trial_started_at: now.toISOString(),
           trial_ends_at: trialEnds.toISOString(),
           next_billing_at: trialEnds.toISOString(),
-          monthly_fee_ngn: MONTHLY_FEE_NGN,
+          monthly_fee_ngn: monthlyFee,
+          plan_code: planCode,
         })
         .select('*')
         .single();

@@ -8,11 +8,11 @@ const FAQS = [
   },
   {
     q: "How much does it cost to request blood?",
-    a: "Individuals and families pay a ₦5,000 service fee per request, which covers matching, alerting and coordination. Registered hospitals and clinics request blood at no extra cost under their monthly subscription.",
+    a: "Individuals and families pay a ₦10,000 service fee per request, which covers matching, alerting and coordination. Registered hospitals and clinics request blood under their monthly package instead.",
   },
   {
     q: "How does hospital registration work?",
-    a: "Register your facility, we email you a proposal document and arrange a meeting, then you get a one-month free trial. After the trial, access continues at ₦50,000 per month.",
+    a: "Register your facility, we email you a proposal document and arrange a meeting, then you get a one-month free trial. After the trial you choose a package: Essential (15 donor mobilisations) ₦100,000/month, Plus (25) ₦150,000/month, Priority (40) ₦200,000/month or Institutional (60) ₦300,000/month.",
   },
   {
     q: "Is donating through DonorMatch.ng safe?",

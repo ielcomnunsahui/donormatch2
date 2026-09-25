@@ -23,13 +23,14 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "4. Individual request fee",
     p: [
-      "Individuals and families pay a service fee of ₦5,000 per blood request. This fee covers matching, donor alerting and coordination only. It is not payment for blood, and it does not guarantee that a compatible donor will be found or that a donation will take place.",
+      "Individuals and families pay a service fee of ₦10,000 per blood request. This fee covers matching, donor alerting and coordination only. It is not payment for blood, and it does not guarantee that a compatible donor will be found or that a donation will take place.",
     ],
   },
   {
     h: "5. Facility subscriptions",
     p: [
-      "Registered hospitals, clinics and other institutions receive a one-month free trial after registration and onboarding. After the trial, continued access costs ₦50,000 per month, billed in advance. Access may be suspended if a subscription is unpaid.",
+      "Registered hospitals, clinics and other institutions receive a one-month free trial after registration and onboarding. After the trial, continued access is billed monthly in advance on the package chosen: DonorMatch Essential (15 donor mobilisations) ₦100,000, DonorMatch Plus (25) ₦150,000, DonorMatch Priority (40) ₦200,000 or DonorMatch Institutional (60) ₦300,000 per month.",
+      "A donor mobilisation is one emergency alert run on your behalf. When the monthly allowance is used up, further alerts require an upgrade. Access may be suspended if a subscription is unpaid.",
     ],
   },
   {
