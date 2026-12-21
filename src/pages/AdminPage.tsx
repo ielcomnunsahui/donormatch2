@@ -6,6 +6,7 @@ import { PageShell } from "@/components/site/SiteHeader";
 import { NewsAdmin } from "@/components/site/NewsAdmin";
 import { AmbassadorAdmin } from "@/components/site/AmbassadorAdmin";
 import { IntegrationSettings } from "@/components/site/IntegrationSettings";
+import { MatchCandidates } from "@/components/site/MatchCandidates";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -141,7 +142,8 @@ function LoginCard() {
 
 type BloodRequest = {
   id: string; hospital_name: string; contact_person: string; phone: string; location: string;
-  blood_type: string; units: number; urgency: string; status: string; created_at: string;
+  blood_type: string; units: number; urgency: string; status: string; payment_status: string;
+  state: string | null; lga: string | null; created_at: string;
   n8n_status: string | null; n8n_sent_at: string | null; n8n_matched_count: number | null;
   n8n_error: string | null;
 };
@@ -292,6 +294,13 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                         )}
                       </div>
                       {r.n8n_error && <p className="mt-1 text-xs text-destructive">{r.n8n_error}</p>}
+                      <MatchCandidates request={{
+                        id: r.id,
+                        payment_status: r.payment_status,
+                        blood_type: r.blood_type,
+                        state: r.state,
+                        lga: r.lga,
+                      }} />
                     </div>
                     <div className="grid gap-2 justify-items-stretch">
                       <Select value={r.status} onValueChange={(v) => updateStatus(r.id, v)}>
