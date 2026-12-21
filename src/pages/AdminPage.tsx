@@ -84,7 +84,7 @@ function NoAccessCard({ onLogout, email }: { onLogout: () => void; email: string
         <h1 className="mt-4 text-2xl font-bold">No admin access</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {email} is signed in, but this account has not been granted the admin role. Ask an existing
-          administrator to grant access.
+          admin to grant access.
         </p>
         <Button variant="outline" className="mt-6" onClick={onLogout}>
           <LogOut className="h-4 w-4" /> Sign out
