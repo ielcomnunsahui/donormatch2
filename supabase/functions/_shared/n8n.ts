@@ -58,6 +58,27 @@ export async function dispatchEmergency(
   if (request.n8n_status === 'sent' && !options.force) {
     return { ok: true, status: 'sent', matched_donors: null };
   }
+
+  // Save DonorMatch's ranked local results before n8n runs; n8n receives the
+  // same candidate list and can handle downstream messaging without re-matching.
+  const { error: matchingError } = await supabase.rpc('match_request_donors_for_system', {
+    p_request_id: requestId,
+    p_limit: 10,
+    p_include_ambassadors: true,
+  });
+  if (matchingError) console.error('Internal donor matching failed:', matchingError.message);
+
+  const { data: internalMatches, error: matchesError } = await supabase
+    .from('blood_request_matches')
+    .select(`
+      score, distance_km, status, donor_id, ambassador_id,
+      donor:donor_registrations(donor_code, full_name, phone, blood_type, city),
+      ambassador:ambassadors(ambassador_code, full_name, phone, blood_group, state, lga, school)
+    `)
+    .eq('request_id', requestId)
+    .order('score', { ascending: false })
+    .limit(10);
+  if (matchesError) console.error('Could not load internal match results:', matchesError.message);
   if (!webhookUrl) {
     const reason = setting.enabled
       ? 'No emergency webhook address is configured'
@@ -100,6 +121,7 @@ export async function dispatchEmergency(
   put('hospital_name', request.hospital_name);
   put('state', request.state);
   put('lga', request.lga);
+  if (internalMatches?.length) put('matches', JSON.stringify(internalMatches));
 
   const sentAt = new Date().toISOString();
   const controller = new AbortController();
