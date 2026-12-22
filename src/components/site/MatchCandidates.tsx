@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type Candidate = {
   id: string;
@@ -177,16 +178,16 @@ export function MatchCandidates({ request }: { request: MatchRequest }) {
                     <Button asChild size="sm" variant="outline" onClick={() => void updateStatus(match.id, "contacted")}>
                       <a href={waUrl} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${person.full_name}`}><MessageCircle className="h-4 w-4" />WhatsApp</a>
                     </Button>
-                    <select
-                      aria-label={`Update status for ${person.full_name}`}
-                      className="h-9 rounded-md border border-input bg-background px-2 text-sm capitalize"
-                      value={match.status}
-                      onChange={(event) => void updateStatus(match.id, event.target.value)}
-                    >
-                      {["suggested", "contacted", "accepted", "declined", "unavailable"].map((status) => (
-                        <option key={status} value={status}>{status}</option>
-                      ))}
-                    </select>
+      <Select value={match.status} onValueChange={(status) => void updateStatus(match.id, status)}>
+        <SelectTrigger aria-label={`Update status for ${person.full_name}`} className="w-36 capitalize">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {["suggested", "contacted", "accepted", "declined", "unavailable"].map((status) => (
+            <SelectItem key={status} value={status} className="capitalize">{status}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
                   </div>
                 </CardContent>
               </Card>
