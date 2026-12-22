@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp, LoaderCircle, MapPin, MessageCircle, Phone, RefreshCw, Users } from "lucide-react";
+import { ChevronDown, ChevronUp, LoaderCircle, MapPin, MessageCircle, Phone, RefreshCw, ShieldAlert, Users } from "lucide-react";
 import { callFunction } from "@/lib/api";
+import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -41,12 +42,20 @@ function statusVariant(status: string): "default" | "secondary" | "destructive" 
   return "outline";
 }
 
-export function MatchCandidates({ request }: { request: MatchRequest }) {
+export function MatchCandidates({ 
+  request, 
+  onPaymentUpdated 
+}: { 
+  request: MatchRequest;
+  onPaymentUpdated?: (status: string) => void;
+}) {
   const [expanded, setExpanded] = useState(false);
   const [matches, setMatches] = useState<Candidate[]>([]);
   const [includeAmbassadors, setIncludeAmbassadors] = useState(true);
   const [busy, setBusy] = useState(false);
-  const eligibleToRun = ["paid", "subscription"].includes(request.payment_status);
+  const [paymentStatus, setPaymentStatus] = useState(request.payment_status);
+
+  const eligibleToRun = ["paid", "subscription"].includes(paymentStatus);
 
   async function loadMatches() {
     setBusy(true);
@@ -68,12 +77,32 @@ export function MatchCandidates({ request }: { request: MatchRequest }) {
     if (next) await loadMatches();
   }
 
-  async function runMatching() {
+  async function runMatching(isOverride = false) {
     setBusy(true);
     try {
+      // If running an override on an unpaid request, update database payment status first
+      if (isOverride || !eligibleToRun) {
+        const { error: updateError } = await supabase
+          .from("blood_requests")
+          .update({ payment_status: "paid" })
+          .eq("id", request.id);
+
+        if (updateError) {
+          throw new Error(`Failed to apply admin payment override: ${updateError.message}`);
+        }
+
+        setPaymentStatus("paid");
+        onPaymentUpdated?.("paid");
+        toast.info("Request marked as paid (Admin override)");
+      }
+
       const response = await callFunction<MatchingResponse>("donor-matching", {
-        action: "run", request_id: request.id, include_ambassadors: includeAmbassadors, limit: 10,
+        action: "run",
+        request_id: request.id,
+        include_ambassadors: includeAmbassadors,
+        limit: 10,
       });
+
       setMatches(response.matches ?? []);
       setExpanded(true);
       toast.success(`${response.matches?.length ?? response.saved ?? 0} candidates ranked and saved`);
@@ -100,7 +129,9 @@ export function MatchCandidates({ request }: { request: MatchRequest }) {
     <div className="mt-4 rounded-xl border border-border/70 bg-muted/20 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 font-semibold"><Users className="h-4 w-4 text-primary" /> Internal donor matches</div>
+          <div className="flex items-center gap-2 font-semibold">
+            <Users className="h-4 w-4 text-primary" /> Internal donor matches
+          </div>
           <p className="mt-1 text-xs text-muted-foreground">
             Ranks the best 10 consenting, compatible candidates. Recent donations within 90 days are excluded.
           </p>
@@ -110,21 +141,43 @@ export function MatchCandidates({ request }: { request: MatchRequest }) {
             {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             {expanded ? "Hide matches" : "View matches"}
           </Button>
-          <Button size="sm" variant="hero" onClick={runMatching} disabled={busy || !eligibleToRun}>
-            {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-            {busy ? "Working…" : "Run matching"}
-          </Button>
+
+          {eligibleToRun ? (
+            <Button size="sm" variant="hero" onClick={() => runMatching(false)} disabled={busy}>
+              {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+              {busy ? "Working…" : "Run matching"}
+            </Button>
+          ) : (
+            <Button 
+              size="sm" 
+              variant="default" 
+              className="bg-amber-600 hover:bg-amber-700 text-white" 
+              onClick={() => runMatching(true)} 
+              disabled={busy}
+            >
+              {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ShieldAlert className="h-4 w-4" />}
+              {busy ? "Overriding…" : "Override & Run Match"}
+            </Button>
+          )}
         </div>
       </div>
 
-      {!eligibleToRun && <p className="mt-2 text-xs text-muted-foreground">Matching is available after payment is confirmed or an institution covers this request.</p>}
-
-      {eligibleToRun && (
-        <div className="mt-3 flex items-center gap-2">
-          <Checkbox id={`include-ambassadors-${request.id}`} checked={includeAmbassadors} onCheckedChange={(checked) => setIncludeAmbassadors(checked === true)} />
-          <Label htmlFor={`include-ambassadors-${request.id}`} className="cursor-pointer text-sm font-normal">Include willing ambassadors with known blood groups</Label>
-        </div>
+      {!eligibleToRun && (
+        <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
+          Unpaid request: Click "Override & Run Match" to mark as paid and immediately rank donors.
+        </p>
       )}
+
+      <div className="mt-3 flex items-center gap-2">
+        <Checkbox 
+          id={`include-ambassadors-${request.id}`} 
+          checked={includeAmbassadors} 
+          onCheckedChange={(checked) => setIncludeAmbassadors(checked === true)} 
+        />
+        <Label htmlFor={`include-ambassadors-${request.id}`} className="cursor-pointer text-sm font-normal">
+          Include willing ambassadors with known blood groups
+        </Label>
+      </div>
 
       {expanded && (
         <div className="mt-4 grid gap-3">
@@ -178,16 +231,16 @@ export function MatchCandidates({ request }: { request: MatchRequest }) {
                     <Button asChild size="sm" variant="outline" onClick={() => void updateStatus(match.id, "contacted")}>
                       <a href={waUrl} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${person.full_name}`}><MessageCircle className="h-4 w-4" />WhatsApp</a>
                     </Button>
-      <Select value={match.status} onValueChange={(status) => void updateStatus(match.id, status)}>
-        <SelectTrigger aria-label={`Update status for ${person.full_name}`} className="w-36 capitalize">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {["suggested", "contacted", "accepted", "declined", "unavailable"].map((status) => (
-            <SelectItem key={status} value={status} className="capitalize">{status}</SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+                    <Select value={match.status} onValueChange={(status) => void updateStatus(match.id, status)}>
+                      <SelectTrigger aria-label={`Update status for ${person.full_name}`} className="w-36 capitalize">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {["suggested", "contacted", "accepted", "declined", "unavailable"].map((status) => (
+                          <SelectItem key={status} value={status} className="capitalize">{status}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </CardContent>
               </Card>
