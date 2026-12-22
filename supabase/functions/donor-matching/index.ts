@@ -94,8 +94,9 @@ Deno.serve(async (req) => {
 
     const contactedAt = parsed.data.status === 'suggested'
       ? null
-      : parsed.data.status === 'contacted'
-        ? new Date().toISOString()
+      : parsed.data.status === 'contacted' || parsed.data.status === 'accepted'
+        || parsed.data.status === 'declined' || parsed.data.status === 'unavailable'
+        ? current.contacted_at ?? new Date().toISOString()
         : current.contacted_at;
     const { error: updateError } = await supabase
       .from('blood_request_matches')
