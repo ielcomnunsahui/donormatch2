@@ -30,7 +30,7 @@ export function SiteHeader() {
             <Link to="/donate">Donate Now</Link>
           </Button>
           <Button asChild variant="outline" className="hidden lg:inline-flex">
-            <Link to="/hospital">Request Blood</Link>
+            <Link to="/hospital">Request for Blood</Link>
           </Button>
           <MobileNav />
         </div>

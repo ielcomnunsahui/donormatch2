@@ -179,6 +179,17 @@
   max-width: none !important;
   max-height: none !important;
 }
+.leaflet-container .leaflet-tile {
+  opacity: 1;
+}
+/* Clean architectural grid behind tiles while weak connections load */
+.dm-map-surface {
+  background-color: #eef2f7;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.2) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
 .dm-user-pulse {
   position: absolute;
   inset: -4px;

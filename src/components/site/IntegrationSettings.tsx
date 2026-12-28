@@ -130,7 +130,7 @@ export function IntegrationSettings() {
 function DonateNotificationSettings() {
   const [rowId, setRowId] = useState<string | null>(null);
   const [notifyEmail, setNotifyEmail] = useState("team.donormatch@gmail.com");
-  const [ccEmail, setCcEmail] = useState("hello@donormatch.ng");
+  const [ccEmail, setCcEmail] = useState("");
   const [fromEmail, setFromEmail] = useState("DonorMatch.ng <hello@donormatch.ng>");
   const [slaHours, setSlaHours] = useState("24");
   const [webhookUrl, setWebhookUrl] = useState("");

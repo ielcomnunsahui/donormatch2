@@ -159,7 +159,7 @@ VALUES (
   null,
   jsonb_build_object(
     'notification_email', 'team.donormatch@gmail.com',
-    'cc_email', 'hello@donormatch.ng',
+    'cc_email', '',
     'from_email', 'DonorMatch.ng <hello@donormatch.ng>',
     'sla_hours', 24
   )

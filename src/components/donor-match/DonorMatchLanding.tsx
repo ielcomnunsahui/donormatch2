@@ -74,11 +74,14 @@ function Nav() {
           <Link to="/contact" className="hover:text-foreground">Contact</Link>
         </nav>
         <div className="flex items-center gap-2">
-          <Button asChild variant="hero" className="hidden sm:inline-flex">
-            <Link to="/donate"><Heart className="h-4 w-4" fill="currentColor" /> Donate Now</Link>
+          <Button asChild variant="ghost" className="hidden lg:inline-flex">
+            <Link to="/donor">Become a Donor</Link>
           </Button>
           <Button asChild variant="outline" className="hidden md:inline-flex">
-            <Link to="/hospital">Request Blood</Link>
+            <Link to="/hospital">Request for Blood</Link>
+          </Button>
+          <Button asChild variant="hero" className="hidden sm:inline-flex">
+            <Link to="/donate"><Heart className="h-4 w-4" fill="currentColor" /> Donate Now</Link>
           </Button>
           <MobileNav />
         </div>
@@ -124,18 +127,21 @@ function Hero() {
               geofencing, SMS, USSD, and app alerts.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
+              <Button asChild variant="outline" size="lg">
+                <Link to="/hospital"><Droplet className="h-4 w-4 text-primary" fill="currentColor" /> Request for Blood</Link>
+              </Button>
               <Button asChild variant="hero" size="lg">
                 <Link to="/donate"><Heart className="h-4 w-4" fill="currentColor" /> Donate Now — Save a Life</Link>
               </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link to="/hospital"><Droplet className="h-4 w-4 text-primary" fill="currentColor" /> Request Blood</Link>
-              </Button>
               <Button asChild variant="navy" size="lg">
-                <Link to="/donor"><HandHeart className="h-4 w-4" /> Join Alert Network</Link>
+                <Link to="/partner"><Building2 className="h-4 w-4" /> Partner With Us</Link>
               </Button>
             </div>
             <p className="mt-3 text-xs font-medium text-muted-foreground">
-              1 whole-blood donation takes ~45 minutes and can help save up to 3 lives.
+              1 whole-blood donation takes ~45 minutes and can help save up to 3 lives.{" "}
+              <Link to="/donor" className="font-semibold text-primary underline-offset-2 hover:underline">
+                Become a Donor →
+              </Link>
             </p>
             <div className="mt-10 flex flex-wrap gap-6 text-sm text-muted-foreground">
               <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" /> HIPAA-style privacy</div>
@@ -475,14 +481,14 @@ function CTA() {
               Join us in making blood access faster, safer, and more human.
             </h2>
             <div className="mt-8 flex flex-wrap gap-3">
+              <Button asChild size="lg" variant="outline" className="bg-transparent text-primary-foreground border-primary-foreground/40 hover:bg-primary-foreground/10 hover:text-primary-foreground">
+                <Link to="/hospital"><Droplet className="h-4 w-4" fill="currentColor" /> Request for Blood</Link>
+              </Button>
               <Button asChild size="lg" className="bg-background text-primary hover:bg-background/90">
                 <Link to="/donate"><Heart className="h-4 w-4" fill="currentColor" /> Donate Now — Save a Life</Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="bg-transparent text-primary-foreground border-primary-foreground/40 hover:bg-primary-foreground/10 hover:text-primary-foreground">
-                <Link to="/hospital"><Droplet className="h-4 w-4" fill="currentColor" /> Request Blood</Link>
-              </Button>
               <Button asChild size="lg" variant="navy">
-                <Link to="/partner">Partner With DonorMatch.ng <Send className="h-4 w-4" /></Link>
+                <Link to="/partner">Partner With Us <Send className="h-4 w-4" /></Link>
               </Button>
             </div>
           </div>
