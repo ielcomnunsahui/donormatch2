@@ -169,3 +169,29 @@
     color: var(--color-foreground);
   }
 }
+
+/* Leaflet + Tailwind v4 compatibility overrides (prevent preflight max-width collapsing map tiles) */
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 1;
+}
+.leaflet-container img {
+  max-width: none !important;
+  max-height: none !important;
+}
+.dm-user-pulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  background: rgba(37, 99, 235, 0.35);
+  animation: dmPulse 1.8s ease-out infinite;
+}
+@keyframes dmPulse {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-user-pulse {
+    animation: none;
+  }
+}

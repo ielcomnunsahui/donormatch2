@@ -11,6 +11,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
     h: "2. Information we collect",
     p: [
       "Donors: full name, phone number, blood type, state and local area, availability, last donation date and consent record.",
+      "Donation Appointments: full name, phone number, email, optional sex, blood group, general donation history window, preferred blood bank, date/time preference, optional location coordinates used solely for distance display, optional notes, and explicit consent record.",
       "Requesters: hospital or requester name, contact person, phone number, location, blood type needed, units and urgency.",
       "Facilities: institution name and type, contact person, email, phone, location and subscription status.",
       "Payments: reference, amount, status and payer contact. Card details are handled by our payment provider and never stored by us.",
@@ -31,7 +32,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "5. Who we share data with",
     p: [
-      "We share only the minimum needed: a matched donor's contact details with the requesting facility, and request details with the donors being alerted. We also use trusted service providers for hosting, messaging and payments. We do not sell your personal data.",
+      "We share only the minimum needed: a matched donor's contact details with the requesting facility, donation appointment booking details with the selected partner blood bank for visit coordination, and request details with the donors being alerted. We also use trusted service providers for hosting, messaging and payments. We do not sell your personal data.",
     ],
   },
   {

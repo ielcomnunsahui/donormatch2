@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export const primaryLinks = [
+  { to: "/donate", label: "Donate Now (Book a Visit)" },
   { to: "/hospital", label: "Request Blood" },
   { to: "/institution", label: "For Institutions" },
   { to: "/donor", label: "For Donors" },

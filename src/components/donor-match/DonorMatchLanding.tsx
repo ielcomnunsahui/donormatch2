@@ -16,7 +16,7 @@ import { LatestNews } from "@/components/site/LatestNews";
 
 export function DonorMatchLanding() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground pb-20 lg:pb-0">
       <Nav />
       <main>
         <Hero />
@@ -32,6 +32,18 @@ export function DonorMatchLanding() {
         <CTA />
       </main>
       <Footer />
+      {/* Subtle mobile-only thumb bar prompting immediate donation */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-4 py-2.5 backdrop-blur-lg lg:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="truncate text-xs font-bold text-foreground">Save up to 3 lives today</div>
+            <div className="truncate text-[11px] text-muted-foreground">Find a blood bank near you</div>
+          </div>
+          <Button asChild variant="hero" size="sm" className="shrink-0">
+            <Link to="/donate"><Heart className="h-3.5 w-3.5" fill="currentColor" /> Donate Now</Link>
+          </Button>
+        </div>
+      </div>
       <Toaster richColors position="top-center" />
     </div>
   );
@@ -62,10 +74,10 @@ function Nav() {
           <Link to="/contact" className="hover:text-foreground">Contact</Link>
         </nav>
         <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" className="hidden lg:inline-flex">
-            <Link to="/donor">Become a Donor</Link>
-          </Button>
           <Button asChild variant="hero" className="hidden sm:inline-flex">
+            <Link to="/donate"><Heart className="h-4 w-4" fill="currentColor" /> Donate Now</Link>
+          </Button>
+          <Button asChild variant="outline" className="hidden md:inline-flex">
             <Link to="/hospital">Request Blood</Link>
           </Button>
           <MobileNav />
@@ -113,15 +125,18 @@ function Hero() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild variant="hero" size="lg">
-                <Link to="/hospital"><Droplet className="h-4 w-4" fill="currentColor" /> Request Blood</Link>
+                <Link to="/donate"><Heart className="h-4 w-4" fill="currentColor" /> Donate Now — Save a Life</Link>
               </Button>
               <Button asChild variant="outline" size="lg">
-                <Link to="/donor"><HandHeart className="h-4 w-4" /> Become a Donor</Link>
+                <Link to="/hospital"><Droplet className="h-4 w-4 text-primary" fill="currentColor" /> Request Blood</Link>
               </Button>
               <Button asChild variant="navy" size="lg">
-                <Link to="/partner"><Building2 className="h-4 w-4" /> Partner With Us</Link>
+                <Link to="/donor"><HandHeart className="h-4 w-4" /> Join Alert Network</Link>
               </Button>
             </div>
+            <p className="mt-3 text-xs font-medium text-muted-foreground">
+              1 whole-blood donation takes ~45 minutes and can help save up to 3 lives.
+            </p>
             <div className="mt-10 flex flex-wrap gap-6 text-sm text-muted-foreground">
               <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" /> HIPAA-style privacy</div>
               <div className="flex items-center gap-2"><Clock className="h-4 w-4 text-primary" /> Sub-minute matching</div>
@@ -306,8 +321,13 @@ function ImpactLoop() {
             emotional gap by sending safe, privacy-protected impact messages when a donation
             contributes to care.
           </p>
-          <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent text-accent-foreground px-4 py-2 text-sm font-medium">
-            <ShieldCheck className="h-4 w-4" /> No patient identity is shared.
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center gap-2 rounded-full bg-accent text-accent-foreground px-4 py-2 text-sm font-medium">
+              <ShieldCheck className="h-4 w-4" /> No patient identity is shared.
+            </div>
+            <Button asChild variant="hero" size="sm">
+              <Link to="/donate">Book My Donation →</Link>
+            </Button>
           </div>
         </div>
         <div className="space-y-4">
@@ -456,10 +476,10 @@ function CTA() {
             </h2>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="bg-background text-primary hover:bg-background/90">
-                <Link to="/hospital"><Droplet className="h-4 w-4" fill="currentColor" /> Request Blood</Link>
+                <Link to="/donate"><Heart className="h-4 w-4" fill="currentColor" /> Donate Now — Save a Life</Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="bg-transparent text-primary-foreground border-primary-foreground/40 hover:bg-primary-foreground/10 hover:text-primary-foreground">
-                <Link to="/donor">Become a Donor</Link>
+                <Link to="/hospital"><Droplet className="h-4 w-4" fill="currentColor" /> Request Blood</Link>
               </Button>
               <Button asChild size="lg" variant="navy">
                 <Link to="/partner">Partner With DonorMatch.ng <Send className="h-4 w-4" /></Link>
@@ -485,6 +505,7 @@ function Footer() {
         <div>
           <div className="font-semibold mb-3">Get started</div>
           <ul className="text-sm text-muted-foreground space-y-2">
+            <li><Link to="/donate" className="hover:text-foreground">Donate Now</Link></li>
             <li><Link to="/hospital" className="hover:text-foreground">Request Blood</Link></li>
             <li><Link to="/donor" className="hover:text-foreground">Become a Donor</Link></li>
             <li><Link to="/institution" className="hover:text-foreground">For Institutions</Link></li>

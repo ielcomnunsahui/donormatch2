@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.n8n-emergency]
 verify_jwt = false
+
+[functions.donate-appointment]
+verify_jwt = false

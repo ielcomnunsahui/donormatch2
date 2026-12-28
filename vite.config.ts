@@ -6,6 +6,12 @@ import path from "node:path";
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), tsconfigPaths()],
+  // Prevent inheriting parent workspace's Tailwind v3 postcss.config.js
+  css: {
+    postcss: {
+      plugins: [],
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

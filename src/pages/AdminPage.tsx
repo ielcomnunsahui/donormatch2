@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { ShieldCheck, LogOut, Droplet, HandHeart, Building2, RefreshCw, Send } from "lucide-react";
 import { callFunction } from "@/lib/api";
 import { PageShell } from "@/components/site/SiteHeader";
 import { NewsAdmin } from "@/components/site/NewsAdmin";
 import { AmbassadorAdmin } from "@/components/site/AmbassadorAdmin";
+import { DonationAppointmentsAdmin } from "@/components/site/DonationAppointmentsAdmin";
+import { DonationCentresAdmin } from "@/components/site/DonationCentresAdmin";
 import { IntegrationSettings } from "@/components/site/IntegrationSettings";
 import { MatchCandidates } from "@/components/site/MatchCandidates";
 import { Toaster } from "@/components/ui/sonner";
@@ -167,6 +170,8 @@ type Payment = {
 };
 
 function Dashboard({ onLogout }: { onLogout: () => void }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get("tab") || "requests";
   const [requests, setRequests] = useState<BloodRequest[]>([]);
   const [donors, setDonors] = useState<DonorRegistration[]>([]);
   const [partners, setPartners] = useState<PartnerInquiry[]>([]);
@@ -247,9 +252,18 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         />
       </div>
 
-      <Tabs defaultValue="requests">
+      <Tabs
+        value={activeTab}
+        onValueChange={(next) => {
+          const params = new URLSearchParams(searchParams);
+          params.set("tab", next);
+          setSearchParams(params, { replace: true });
+        }}
+      >
         <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="requests">Blood Requests</TabsTrigger>
+          <TabsTrigger value="donations">Donations</TabsTrigger>
+          <TabsTrigger value="centres">Blood Banks</TabsTrigger>
           <TabsTrigger value="donors">Donors</TabsTrigger>
           <TabsTrigger value="institutions">Institutions</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
@@ -258,6 +272,13 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <TabsTrigger value="newsroom">Newsroom</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="donations" className="mt-6">
+          <DonationAppointmentsAdmin />
+        </TabsContent>
+        <TabsContent value="centres" className="mt-6">
+          <DonationCentresAdmin />
+        </TabsContent>
 
         <TabsContent value="requests" className="mt-6">
           {loading ? <Empty text="Loading…" /> : requests.length === 0 ? <Empty text="No blood requests yet." /> : (

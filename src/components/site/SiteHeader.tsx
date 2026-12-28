@@ -27,6 +27,9 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2">
           <Button asChild variant="hero" className="hidden sm:inline-flex">
+            <Link to="/donate">Donate Now</Link>
+          </Button>
+          <Button asChild variant="outline" className="hidden lg:inline-flex">
             <Link to="/hospital">Request Blood</Link>
           </Button>
           <MobileNav />
@@ -41,6 +44,7 @@ export function SiteFooter() {
     <footer className="border-t border-border bg-secondary/30 mt-auto">
       <div className="container mx-auto grid gap-4 px-4 py-8 text-center text-xs text-muted-foreground">
         <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+          <Link to="/donate" className="hover:text-foreground">Donate Now</Link>
           <Link to="/ambassador" className="hover:text-foreground">Ambassadors</Link>
           <Link to="/donor/dashboard" className="hover:text-foreground">Donor dashboard</Link>
           <Link to="/track" className="hover:text-foreground">Track request</Link>
