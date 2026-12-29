@@ -11,6 +11,7 @@ import {
   Navigation, Phone, Send, ShieldCheck, Sparkles, TrendingUp, UserCheck, Users
 } from "lucide-react";
 import heroMap from "@/assets/hero-map.jpg";
+import { BrandLogo } from "@/components/site/BrandLogo";
 import { MobileNav } from "@/components/site/MobileNav";
 import { LatestNews } from "@/components/site/LatestNews";
 
@@ -49,15 +50,8 @@ export function DonorMatchLanding() {
   );
 }
 
-function Logo() {
-  return (
-    <Link to="/" className="flex items-center gap-2">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-primary-glow text-primary-foreground shadow-soft">
-        <Droplet className="h-5 w-5" fill="currentColor" />
-      </span>
-      <span className="font-display text-lg font-bold tracking-tight">DonorMatch<span className="text-primary">.ng</span></span>
-    </Link>
-  );
+function Logo({ showTagline = false }: { showTagline?: boolean }) {
+  return <BrandLogo showTagline={showTagline} />;
 }
 
 function Nav() {
@@ -126,21 +120,32 @@ function Hero() {
               DonorMatch.ng helps hospitals find nearby compatible donors in real time using AI,
               geofencing, SMS, USSD, and app alerts.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild variant="outline" size="lg">
-                <Link to="/hospital"><Droplet className="h-4 w-4 text-primary" fill="currentColor" /> Request for Blood</Link>
+            <div className="mt-8 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-2">
+              <Button asChild variant="outline" size="lg" className="w-full px-5">
+                <Link to="/hospital">
+                  <Droplet className="h-4 w-4 text-primary" fill="currentColor" /> Request for Blood
+                </Link>
               </Button>
-              <Button asChild variant="hero" size="lg">
-                <Link to="/donate"><Heart className="h-4 w-4" fill="currentColor" /> Donate Now — Save a Life</Link>
+              <Button asChild variant="hero" size="lg" className="w-full px-5">
+                <Link to="/donate">
+                  <Heart className="h-4 w-4" fill="currentColor" /> Donate Now — Save a Life
+                </Link>
               </Button>
-              <Button asChild variant="navy" size="lg">
-                <Link to="/partner"><Building2 className="h-4 w-4" /> Partner With Us</Link>
+              <Button asChild variant="soft" size="lg" className="w-full border border-primary/20 px-5 font-semibold">
+                <Link to="/donor">
+                  <HandHeart className="h-4 w-4 text-primary" /> Become a Donor
+                </Link>
+              </Button>
+              <Button asChild variant="navy" size="lg" className="w-full px-5">
+                <Link to="/partner">
+                  <Building2 className="h-4 w-4" /> Partner With Us
+                </Link>
               </Button>
             </div>
             <p className="mt-3 text-xs font-medium text-muted-foreground">
               1 whole-blood donation takes ~45 minutes and can help save up to 3 lives.{" "}
-              <Link to="/donor" className="font-semibold text-primary underline-offset-2 hover:underline">
-                Become a Donor →
+              <Link to="/track" className="font-semibold text-primary underline-offset-2 hover:underline">
+                Track a blood request →
               </Link>
             </p>
             <div className="mt-10 flex flex-wrap gap-6 text-sm text-muted-foreground">
@@ -487,6 +492,9 @@ function CTA() {
               <Button asChild size="lg" className="bg-background text-primary hover:bg-background/90">
                 <Link to="/donate"><Heart className="h-4 w-4" fill="currentColor" /> Donate Now — Save a Life</Link>
               </Button>
+              <Button asChild size="lg" variant="outline" className="bg-primary-foreground/15 text-primary-foreground border-primary-foreground/30 hover:bg-primary-foreground/25 hover:text-primary-foreground">
+                <Link to="/donor"><HandHeart className="h-4 w-4" /> Become a Donor</Link>
+              </Button>
               <Button asChild size="lg" variant="navy">
                 <Link to="/partner">Partner With Us <Send className="h-4 w-4" /></Link>
               </Button>
@@ -503,7 +511,7 @@ function Footer() {
     <footer className="border-t border-border bg-secondary/30">
       <div className="container mx-auto px-4 py-14 grid gap-10 md:grid-cols-4">
         <div>
-          <Logo />
+          <Logo showTagline />
           <p className="mt-4 text-sm text-muted-foreground max-w-xs">
             Revolutionizing Blood Security through Geofencing and Donor Gratitude.
           </p>

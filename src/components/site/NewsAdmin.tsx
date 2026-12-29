@@ -106,6 +106,8 @@ export function NewsAdmin() {
       .from("news-photos")
       .upload(path, file, { contentType: file.type, upsert: false });
     if (uploadError) throw new Error(uploadError.message);
+    const { data: publicData } = supabase.storage.from("news-photos").getPublicUrl(path);
+    if (publicData?.publicUrl) return publicData.publicUrl;
     const { data, error: signError } = await supabase.storage
       .from("news-photos")
       .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);

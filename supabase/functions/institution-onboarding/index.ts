@@ -81,28 +81,34 @@ hello@donormatch.ng`;
 }
 
 async function trySend(to: string, subject: string, body: string) {
-  const apiKey = Deno.env.get('RESEND_API_KEY');
-  const lovableKey = Deno.env.get('LOVABLE_API_KEY');
-  if (!apiKey || !lovableKey) return { status: 'queued', error: 'No email provider key configured' };
+  const apiKey = Deno.env.get('RESEND_API_KEY')?.trim();
+  if (!apiKey) return { status: 'queued', error: 'No RESEND_API_KEY configured in Edge Function secrets' };
+  const from = Deno.env.get('RESEND_FROM_EMAIL')?.trim() || 'DonorMatch.ng <hello@donormatch.ng>';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15_000);
   try {
-    const res = await fetch('https://connector-gateway.lovable.dev/resend/emails', {
+    const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${lovableKey}`,
-        'X-Connection-Api-Key': apiKey,
+        Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'DonorMatch.ng <hello@donormatch.ng>',
+        from,
         to: [to],
+        cc: ['team.donormatch@gmail.com'],
+        reply_to: 'team.donormatch@gmail.com',
         subject,
         text: body,
       }),
+      signal: controller.signal,
     });
-    if (!res.ok) return { status: 'failed', error: `${res.status} ${await res.text()}` };
+    if (!res.ok) return { status: 'failed', error: `${res.status} ${(await res.text()).slice(0, 400)}` };
     return { status: 'sent', error: null as string | null };
   } catch (e) {
     return { status: 'failed', error: e instanceof Error ? e.message : 'send error' };
+  } finally {
+    clearTimeout(timer);
   }
 }
 

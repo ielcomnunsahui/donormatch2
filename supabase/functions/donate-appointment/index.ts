@@ -1,7 +1,56 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3.23.8';
-import { escapeHtml, sendTransactionalEmail } from '../_shared/email.ts';
+
+interface EmailPayload {
+  to: string | string[];
+  cc?: string | string[];
+  from?: string;
+  subject: string;
+  text: string;
+  html?: string;
+  replyTo?: string;
+}
+
+async function sendTransactionalEmail(payload: EmailPayload): Promise<{ status: 'sent' | 'queued' | 'failed'; error: string | null }> {
+  const apiKey = Deno.env.get('RESEND_API_KEY')?.trim();
+  if (!apiKey) return { status: 'queued', error: 'No RESEND_API_KEY configured in Edge Function secrets' };
+
+  const toList = Array.isArray(payload.to) ? payload.to : [payload.to];
+  const ccList = payload.cc ? (Array.isArray(payload.cc) ? payload.cc : [payload.cc]).filter(Boolean) : [];
+  const from = payload.from?.trim() || Deno.env.get('RESEND_FROM_EMAIL')?.trim() || 'DonorMatch.ng <hello@donormatch.ng>';
+
+  const body: Record<string, unknown> = { from, to: toList, subject: payload.subject, text: payload.text };
+  if (payload.html) body.html = payload.html;
+  if (ccList.length > 0) body.cc = ccList;
+  if (payload.replyTo) body.reply_to = payload.replyTo;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15_000);
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    if (!res.ok) return { status: 'failed', error: `${res.status} ${(await res.text()).slice(0, 400)}` };
+    return { status: 'sent', error: null };
+  } catch (e) {
+    return { status: 'failed', error: e instanceof Error ? (e.name === 'AbortError' ? 'Email request timed out' : e.message) : 'Send error' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 const SubmitSchema = z.object({
   action: z.literal('submit'),

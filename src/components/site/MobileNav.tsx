@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/site/BrandLogo";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export const primaryLinks = [
@@ -33,8 +34,10 @@ export function MobileNav() {
         </Button>
       </SheetTrigger>
       <SheetContent side="right" className="w-72">
-        <SheetHeader>
-          <SheetTitle className="font-display">Menu</SheetTitle>
+        <SheetHeader className="text-left">
+          <SheetTitle className="font-display">
+            <BrandLogo size="sm" onClick={() => setOpen(false)} />
+          </SheetTitle>
         </SheetHeader>
         <nav className="mt-6 flex flex-col gap-1 text-sm font-medium">
           {primaryLinks.map((l) => (

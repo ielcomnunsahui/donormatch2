@@ -32,7 +32,36 @@ function allowedOrigin(req: Request) {
   if (!raw) return null;
   try {
     const url = new URL(raw);
-    const allowed = url.hostname === 'localhost' || url.hostname.endsWith('.lovable.app') || url.hostname === 'donormatch.ng' || url.hostname.endsWith('.donormatch.ng');
+    const host = url.hostname.toLowerCase();
+
+    const configuredOrigins = new Set<string>();
+    const publicSite = Deno.env.get('PUBLIC_SITE_URL')?.trim();
+    if (publicSite) {
+      try {
+        configuredOrigins.add(new URL(publicSite).origin);
+      } catch {
+        /* ignore malformed env */
+      }
+    }
+    const extraOrigins = Deno.env.get('ALLOWED_ORIGINS')?.trim();
+    if (extraOrigins) {
+      for (const item of extraOrigins.split(',')) {
+        try {
+          configuredOrigins.add(new URL(item.trim()).origin);
+        } catch {
+          /* ignore malformed item */
+        }
+      }
+    }
+
+    const allowed =
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === 'donormatch.ng' ||
+      host.endsWith('.donormatch.ng') ||
+      host.endsWith('.vercel.app') ||
+      configuredOrigins.has(url.origin);
+
     return allowed ? url.origin : null;
   } catch {
     return null;
@@ -74,8 +103,9 @@ async function paymentResult(reference: string, alert?: { status: string; matche
       'AB-': ['A-', 'B-', 'AB-', 'O-'], 'O+': ['O+', 'O-'], 'O-': ['O-'],
     };
     const compatible = compatibleByType[String(request?.blood_type)] ?? [String(request?.blood_type)];
+    const stateTerm = request?.state ? String(request.state).replace(/\s*\(.*?\)\s*/g, '').trim() : '';
     let donorQuery = supabase.from('donor_registrations').select('id', { count: 'exact', head: true }).in('blood_type', compatible);
-    if (request?.state) donorQuery = donorQuery.ilike('city', `%${String(request.state)}%`);
+    if (stateTerm) donorQuery = donorQuery.ilike('city', `%${stateTerm}%`);
     const { count } = await donorQuery;
     return {
       ok: true,
@@ -88,7 +118,7 @@ async function paymentResult(reference: string, alert?: { status: string; matche
 
   const { data: account } = await supabase
     .from('institution_accounts')
-    .select('id, institution_name, institution_type, contact_person, email, state, lga, status, proposal_sent_at, interview_at, trial_started_at, trial_ends_at, next_billing_at, monthly_fee_ngn, access_code')
+    .select('id, institution_name, institution_type, contact_person, email, state, lga, status, proposal_sent_at, interview_at, trial_started_at, trial_ends_at, next_billing_at, monthly_fee_ngn, access_code, institution_code, plan_code, mobilisations_used')
     .eq('id', payment.institution_account_id)
     .single();
   return { ok: true, account };
@@ -131,7 +161,10 @@ async function verifyAndFulfill(reference: string, transactionId: string) {
       const current = account?.next_billing_at ? new Date(account.next_billing_at) : now;
       const base = current > now ? current : now;
       base.setDate(base.getDate() + 30);
-      await supabase.from('institution_accounts').update({ status: 'active', next_billing_at: base.toISOString() }).eq('id', payment.institution_account_id);
+      await supabase
+        .from('institution_accounts')
+        .update({ status: 'active', next_billing_at: base.toISOString(), mobilisations_used: 0 })
+        .eq('id', payment.institution_account_id);
     }
   }
   return paymentResult(reference, alert);

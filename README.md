@@ -1,249 +1,83 @@
-# Donor Connect Hub
+# DonorMatch.ng
 
-Build a modern, clean, investor-ready landing page for DonorMatch.ng.
+**Right Donor. Right Place. Right Time. Save Lives.**
 
-DonorMatch.ng is a real-time blood access platform that uses AI, location-based matching, and geofencing to connect hospitals to nearby compatible blood donors. It also helps hospitals track blood requests and keeps donors engaged through impact notifications after their donation helps save a life.
+DonorMatch.ng is Nigeria's real-time blood access and voluntary donor coordination platform — connecting hospitals, patients' families, verified partner blood banks, and voluntary blood donors across all 36 states and the FCT.
 
-Brand style:
-Use a healthcare-tech design style.
-Primary colors: deep red, white, soft gray, and small accents of dark blue.
-The design should feel urgent, trustworthy, human, and modern.
-Use rounded cards, clean icons, soft shadows, and mobile-first responsive layout.
-Use realistic healthcare and technology visuals where possible.
+---
 
-Page structure:
+## Core Capabilities
 
-1. Hero Section
-Headline:
-Blood exists. Donors exist. The system just needs to connect.
+- **Donate Now & Live Blood Bank Directory (`/donate`):** Interactive nationwide directory of 169+ hospital blood banks and NBSC centres across Nigeria, featuring low-bandwidth live mapping (Esri World Topo + 2G/3G Lite Mode), real-time Haversine distance sorting, save-first appointment booking (`DON-XXXXXX`), and instant email notifications.
+- **Emergency Blood Requests (`/hospital`):** One-time emergency donor mobilisation for individuals/families (via Flutterwave) and subscription-backed requests for registered hospitals and clinics.
+- **Voluntary Donor Network (`/donor` & `/donor/dashboard`):** Rapid donor enrollment (`DNR-XXXXXX`), geolocation capture, 90-day recovery tracking, and self-service availability management.
+- **Institution Onboarding (`/institution`):** 30-day free trial onboarding, automated proposal delivery, tiered monthly mobilisation plans, and Flutterwave subscription renewals.
+- **Campus & State Ambassadors (`/ambassador`):** Nationwide campus and state community onboarding (`AMB-XXXXXX`) with instant WhatsApp community routing.
+- **Request Tracking (`/track`) & Newsroom (`/reports`):** Real-time request status lookup by payment reference or phone number, plus public impact announcements.
+- **Admin Operations Console (`/admin`):** Role-gated console for managing blood requests, ranked donor matching, donation appointment SLAs, blood bank verification tiers, institutions, ambassadors, newsroom posts, and webhook/email integrations.
 
-Subtitle:
-DonorMatch.ng helps hospitals find nearby compatible donors in real time using AI, geofencing, SMS, USSD, and app alerts.
+---
 
-Buttons:
-“Request Blood”
-“Become a Donor”
-“Partner With Us”
+## Tech Stack
 
-Add a visual showing a hospital connected to nearby donor pins on a map.
+- **Frontend:** React 19, TypeScript, Vite 7, Tailwind CSS v4, Radix UI / shadcn, Leaflet
+- **Backend & Auth:** Supabase (PostgreSQL, Row-Level Security, `SECURITY DEFINER` RPCs, Storage, Edge Functions on Deno)
+- **Payments & Messaging:** Flutterwave v3 Checkout & Webhooks, Resend Transactional Email API, n8n Emergency Webhook Automation
 
-2. Problem Section
-Title:
-Nigeria’s blood access problem is not only supply. It is coordination.
+---
 
-Include 3 problem cards:
-- Families spend hours searching for blood in emergencies.
-- Hospitals rely on manual calls and paper records.
-- Donors give blood but rarely know the impact.
+## Local Development
 
-Add a short line:
-Blood may be available, but without real-time access, lives are still lost.
+### Prerequisites
 
-3. Solution Section
-Title:
-DonorMatch.ng is a real-time blood access network.
+- [Bun](https://bun.sh/) v1.1+ (or Node.js 20+)
 
-Explain:
-Hospitals log blood requests.
-AI identifies nearby compatible donors.
-Donors receive alerts through app, SMS, or USSD.
-Hospitals track requests and inventory.
-Donors receive impact notifications after their blood helps save a life.
+### Setup
 
-4. How It Works Section
-Create a clear step-by-step flow with icons:
+1. Install dependencies:
+   ```sh
+   bun install
+   ```
+2. Create a `.env` file in the project root:
+   ```env
+   VITE_SUPABASE_URL="https://<your-project-ref>.supabase.co"
+   VITE_SUPABASE_PUBLISHABLE_KEY="<your-supabase-anon-key>"
+   ```
+3. Start the development server on `http://localhost:8080`:
+   ```sh
+   bun run dev
+   ```
+4. Type-check and build for production:
+   ```sh
+   bunx tsc --noEmit
+   bun run build
+   ```
 
-Step 1: Hospital logs request
-Hospital enters blood type, urgency, location, and quantity needed.
+---
 
-Step 2: AI matching
-The system checks donor blood type, distance, availability, and response history.
+## Supabase Edge Functions & Required Secrets
 
-Step 3: Geofenced alert
-Nearby compatible donors receive urgent alerts through app, SMS, or USSD.
-
-Step 4: Donor accepts
-Donor confirms availability and receives hospital direction.
-
-Step 5: Hospital verifies
-Hospital confirms donor arrival, screening, and successful donation.
-
-Step 6: Impact Loop
-When the blood is used, the donor receives a gratitude message such as:
-“Your B+ donation helped save a mother during childbirth.”
-
-5. User Flow Section
-Create three tabs or cards: Hospital Flow, Donor Flow, Admin Flow.
-
-Hospital Flow:
-- Sign up / log in
-- Verify hospital account
-- Create blood request
-- View matched donors
-- Contact or alert donors
-- Confirm donation
-- Update inventory
-- Send impact notification
-
-Donor Flow:
-- Sign up with phone number
-- Add blood type, location, availability, and last donation date
-- Receive nearby emergency alerts
-- Accept or decline request
-- Navigate to hospital
-- Donate after verification
-- Receive impact message
-- Earn recognition badge or reward
-
-Admin Flow:
-- Approve hospitals
-- Monitor blood requests
-- View donor activity
-- Track hospital inventory
-- Manage emergency alerts
-- Generate reports
-- Manage partnerships and campaigns
-
-6. Impact Loop Section
-Title:
-The feature that brings donors back.
-
-Explain:
-Most donors never know what happened after they donated. DonorMatch.ng closes that emotional gap by sending safe, privacy-protected impact messages when a donation contributes to care.
-
-Show message examples:
-“Your O+ donation helped support an emergency surgery.”
-“Your blood helped save a mother during childbirth.”
-“Because of you, a patient had another chance.”
-
-Add note:
-No patient identity is shared.
-
-7. Features Section
-Include feature cards:
-- AI donor matching
-- Geofencing
-- SMS and USSD access
-- Hospital dashboard
-- Blood inventory tracking
-- Donor impact notifications
-- Emergency alerts
-- Donor rewards and badges
-- Partnership campaign tools
-- Real-time analytics
-
-8. Dashboard Preview Section
-Create mock dashboard cards:
-Hospital Dashboard:
-- Active requests
-- Matched donors
-- Blood type needed
-- Inventory level
-- Response time
-
-Donor App Preview:
-- Emergency alert
-- Distance to hospital
-- Blood type match
-- Accept button
-- Impact notification history
-
-Admin Dashboard:
-- Total donors
-- Verified hospitals
-- Open requests
-- Successful donations
-- Average response time
-
-9. Business Model Section
-Title:
-A sustainable model for blood access infrastructure.
-
-Cards:
-Hospitals:
-Monthly subscription for donor network, dashboard, and inventory tracking.
-
-Public Sector:
-Partnerships with blood agencies, state health ministries, and hospitals.
-
-Corporate Sponsors:
-Sponsor donor rewards such as airtime, discounts, and insurance perks.
-
-Blood Drive Partnerships:
-Onboard verified donors from hospital-led and community blood donation drives.
-
-11. Call to Action Section
-Title:
-Join us in making blood access faster, safer, and more human.
-
-Buttons:
-“Request Blood”
-“Become a Donor”
-“Partner With DonorMatch.ng”
-
-12. Footer
-Include:
-DonorMatch.ng
-Revolutionizing Blood Security through Geofencing and Donor Gratitude
-Email: hello@donormatch.ng
-Social: @DonorMatchNG
-
-Important functionality:
-Create clickable buttons and clean form modals for:
-- Request Blood
-- Become a Donor
-- Partner With Us
-
-Request Blood Form:
-Hospital name
-Contact person
-Phone number
-Location
-Blood type needed
-Units needed
-Urgency level
-Submit request
-
-Become a Donor Form:
-Full name
-Phone number
-Blood type
-City/location
-Last donation date
-Availability status
-Consent checkbox
-Register as donor
-
-Partner Form:
-Organization name
-Contact person
-Email
-Phone number
-Type of partnership
-Message
-Submit
-
-Make the page polished, realistic, responsive, and ready for demo presentation.
-
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://donor-match-ng.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/a1694975-2796-48eb-91e5-0142da5f242e).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Deploy all Edge Functions to Supabase:
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+npx supabase login
+npx supabase functions deploy --project-ref rudvrdqhcemewbhllefk
 ```
+
+Configure the following secrets in **Supabase Dashboard → Edge Functions → Secrets**:
+
+| Secret | Purpose |
+| --- | --- |
+| `RESEND_API_KEY` | Direct Resend API key (`re_...`) for donation booking receipts and hospital onboarding proposals |
+| `RESEND_FROM_EMAIL` | Verified sender address (defaults to `DonorMatch.ng <hello@donormatch.ng>`) |
+| `PUBLIC_SITE_URL` | Canonical production URL (e.g. `https://www.donormatch.ng`) |
+| `FLUTTERWAVE_SECRET_KEY` | Flutterwave live/test secret key for request & subscription checkouts |
+| `FLUTTERWAVE_WEBHOOK_HASH` | Secret hash configured in Flutterwave Dashboard → Webhooks (`verif-hash` header) |
+| `N8N_EMERGENCY_WEBHOOK_URL` | Fallback n8n webhook URL when not overridden in Admin → Settings |
+
+---
+
+## Contact
+
+- **Official Email:** [hello@donormatch.ng](mailto:hello@donormatch.ng)
+- **Operations Desk:** [team.donormatch@gmail.com](mailto:team.donormatch@gmail.com)

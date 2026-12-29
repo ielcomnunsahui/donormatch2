@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ShieldCheck, LogOut, Droplet, HandHeart, Building2, RefreshCw, Send } from "lucide-react";
 import { callFunction } from "@/lib/api";
 import { PageShell } from "@/components/site/SiteHeader";
+import { BrandLogo } from "@/components/site/BrandLogo";
 import { NewsAdmin } from "@/components/site/NewsAdmin";
 import { AmbassadorAdmin } from "@/components/site/AmbassadorAdmin";
 import { DonationAppointmentsAdmin } from "@/components/site/DonationAppointmentsAdmin";
@@ -113,6 +114,9 @@ function LoginCard() {
   return (
     <section className="container mx-auto px-4 py-20">
       <div className="mx-auto max-w-md rounded-2xl border border-border bg-card p-8 shadow-soft">
+        <div className="mb-5">
+          <BrandLogo size="sm" />
+        </div>
         <div className="mb-6 flex items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
             <ShieldCheck className="h-5 w-5" />

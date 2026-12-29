@@ -14,15 +14,12 @@ export interface EmailPayload {
 }
 
 /**
- * Shared transactional email sender for Supabase Edge Functions.
- * Supports:
- *   1. Lovable Resend connector gateway (LOVABLE_API_KEY + RESEND_API_KEY) — matches institution-onboarding.
- *   2. Direct Resend API (https://api.resend.com/emails) when only RESEND_API_KEY is configured.
- * Never throws: always returns structured delivery status so save-first booking flows succeed cleanly.
+ * Shared transactional email sender for DonorMatch.ng Supabase Edge Functions.
+ * Sends directly via Resend REST API (https://api.resend.com/emails) using RESEND_API_KEY.
+ * Never throws: always returns structured delivery status so save-first workflows succeed cleanly.
  */
 export async function sendTransactionalEmail(payload: EmailPayload): Promise<EmailSendResult> {
   const apiKey = Deno.env.get('RESEND_API_KEY')?.trim();
-  const lovableKey = Deno.env.get('LOVABLE_API_KEY')?.trim();
 
   if (!apiKey) {
     return { status: 'queued', error: 'No RESEND_API_KEY configured in Edge Function secrets' };
@@ -30,7 +27,7 @@ export async function sendTransactionalEmail(payload: EmailPayload): Promise<Ema
 
   const toList = Array.isArray(payload.to) ? payload.to : [payload.to];
   const ccList = payload.cc ? (Array.isArray(payload.cc) ? payload.cc : [payload.cc]).filter(Boolean) : [];
-  const from = payload.from?.trim() || 'DonorMatch.ng <hello@donormatch.ng>';
+  const from = payload.from?.trim() || Deno.env.get('RESEND_FROM_EMAIL')?.trim() || 'DonorMatch.ng <hello@donormatch.ng>';
 
   const body: Record<string, unknown> = {
     from,
@@ -42,29 +39,16 @@ export async function sendTransactionalEmail(payload: EmailPayload): Promise<Ema
   if (ccList.length > 0) body.cc = ccList;
   if (payload.replyTo) body.reply_to = payload.replyTo;
 
-  const useGateway = Boolean(lovableKey);
-  const endpoint = useGateway
-    ? 'https://connector-gateway.lovable.dev/resend/emails'
-    : 'https://api.resend.com/emails';
-
-  const headers: Record<string, string> = useGateway
-    ? {
-        Authorization: `Bearer ${lovableKey}`,
-        'X-Connection-Api-Key': apiKey,
-        'Content-Type': 'application/json',
-      }
-    : {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      };
-
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15_000);
 
   try {
-    const res = await fetch(endpoint, {
+    const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers,
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify(body),
       signal: controller.signal,
     });
